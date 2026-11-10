@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>While Loops Challenge Lab — Teacher</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#1d2433; --muted:#5b6475; --line:#dfe3ec;
+    --brand:#0f7b6c; --brand-soft:#e2f4f0; --warn:#c2410c; --warn-soft:#fff1e8;
+    --code-bg:#1e2230; --code-ink:#e8ecf4; --ext:#5b4bdb; --ext-soft:#ece9ff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12141b; --card:#1b1e28; --ink:#e7eaf2; --muted:#9aa3b5; --line:#2c3140;
+      --brand:#3cc9b0; --brand-soft:#173430; --warn:#ff9a62; --warn-soft:#3a2418;
+      --code-bg:#0d0f15; --ext:#9d93ff; --ext-soft:#262246; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px 64px}
+  header.hero{background:linear-gradient(135deg,#0f7b6c,#1e5fa8);color:#fff;border-radius:18px;padding:28px 24px;margin-bottom:24px}
+  .brand{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:13px;opacity:.9}
+  .hero h1{margin:6px 0 4px;font-size:30px;line-height:1.2}
+  .hero p{margin:0;opacity:.92}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .pill{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px}
+  h2{margin:0 0 4px;font-size:22px}
+  h3{margin:20px 0 6px;font-size:17px}
+  h4{margin:14px 0 4px;font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .marks{background:var(--brand-soft);color:var(--brand);font-weight:700;padding:4px 10px;border-radius:8px;font-size:14px;white-space:nowrap}
+  .qm{float:right;color:var(--brand);font-weight:700;font-size:14px}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow-x:auto;font:14px/1.55 Consolas,"Fira Code",monospace;margin:10px 0}
+  code{font-family:Consolas,"Fira Code",monospace;font-size:.92em;background:var(--brand-soft);padding:1px 5px;border-radius:5px}
+  pre code{background:none;padding:0;font-size:inherit}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--brand-soft)}
+  ul.ms{margin:6px 0;padding-left:20px}
+  ul.ms li{margin:3px 0}
+  .box{border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0}
+  .box.mis{border-left:4px solid var(--warn);background:var(--warn-soft)}
+  .box.ext{border-left:4px solid var(--ext);background:var(--ext-soft)}
+  .box.tip{border-left:4px solid var(--brand);background:var(--brand-soft)}
+  .box strong.lbl{display:block;margin-bottom:4px}
+  .box ul{margin:4px 0 0;padding-left:20px}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .part{background:linear-gradient(135deg,#1e5fa8,#0f7b6c);color:#fff;border-radius:14px;padding:18px 20px;margin:32px 0 20px}
+  .part h2{margin:0}
+  .part p{margin:4px 0 0;opacity:.92}
+  details.step{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
+  details.step summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+  details.step summary::-webkit-details-marker{display:none}
+  details.step summary::after{content:"+";margin-left:auto;color:var(--brand);font-size:20px;line-height:1}
+  details.step[open] summary::after{content:"–"}
+  details.step[open] summary{border-bottom:1px solid var(--line)}
+  .sn{background:var(--brand);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700}
+  .sbody{padding:4px 16px 12px}
+  .sbody h3{margin:14px 0 6px}
+  button{background:var(--brand);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;margin-right:6px}
+  button.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+  @media print{ .noprint{display:none} details.step .sbody{display:block} }
+  @media print{ body{background:#fff} .card{break-inside:avoid} }
+  @media (max-width:560px){ .hero h1{font-size:24px} table{font-size:13px} }
+
+  /* ---- clean overrides ---- */
+  header.hero{background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--brand)}
+  .brand{color:var(--brand);opacity:1}
+  .hero p{color:var(--muted);opacity:1}
+  .pill{background:var(--brand-soft);color:var(--ink);border:1px solid var(--line)}
+  .part{background:var(--brand-soft);color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--brand)}
+  .part p{color:var(--muted);opacity:1}
+
+  /* ---- teaching guide ---- */
+  nav.toc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:20px}
+  nav.toc strong{margin-right:6px}
+  nav.toc a{text-decoration:none;font-size:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+  nav.toc a:hover{border-color:var(--brand);color:var(--brand)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:6px}
+  .grid2 .box{margin:0}
+  ol.demo li{margin-bottom:10px}
+  q{font-style:italic}
+  tr.right td{background:var(--brand-soft);font-weight:600}
+  .tnote{border:1px solid var(--line);border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0 14px;font-size:14.5px}
+  .tnote .tn-h{display:flex;justify-content:space-between;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:6px}
+  .tnote dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+  .tnote dt{font-weight:700}
+  .tnote dd{margin:0}
+  section.card{scroll-margin-top:12px}
+  .card a,nav.toc a{color:var(--brand)}
+  nav.toc a{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="brand">SparkMind Coding · Teacher edition · Iteration Part D</div>
+  <h1>While Loops Challenge Lab — Lesson, Answers &amp; Mark Scheme</h1>
+  <p>Cambridge IGCSE Computer Science 0265 / 0478 · 2029 syllabus · 1.14 Iteration · Python 3.10</p>
+  <div class="meta">
+    <span class="pill">60 minutes</span>
+    <span class="pill">Lab 40 + exam paper 40 marks + 21 practice points</span>
+    <span class="pill">Teacher only — do not share with students</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong>
+  <a href="#glance">At a glance</a>
+  <a href="#runsheet">Run sheet</a>
+  <a href="#demo">Live-coding script</a>
+  <a href="#hinge">Hinge questions</a>
+  <a href="#misc">Misconceptions</a>
+  <a href="#adapt">Support &amp; stretch</a>
+  <a href="#exit">Exit ticket</a>
+  <a href="#exam">Exam technique</a>
+  <a href="#syllabus">Syllabus errors</a>
+  <a href="#lesson-loops">Lesson steps</a>
+  <a href="#answers">Challenge answers</a>
+  <a href="#exam-answers">Exam paper answers</a>
+  <a href="#practice-answers">Practice answers</a>
+  <a href="#next">Next steps</a>
+</nav>
+
+<!-- AT A GLANCE -->
+<section class="card" id="glance">
+  <h2>Lesson at a glance</h2>
+  <p class="sub">Part D · one-to-one · three sessions + homework</p>
+  <div class="tw"><table>
+    <tr><th>Session 1 (60 min)</th><td>Teach the 15-step lesson using the run sheet below. End with the exit ticket.</td></tr>
+    <tr><th>Session 2 (60 min)</th><td>Challenge lab (Challenges 1–5, 40 marks) under exam-style conditions, then mark together.</td></tr>
+    <tr><th>Session 3 (50 min)</th><td>Exam practice paper Q1–Q6 (40 marks) — see <a href="#exam-answers">how to use the paper</a>.</td></tr>
+    <tr><th>Homework</th><td>Practice Zone — set the tier that matches the exit ticket (see <a href="#practice-answers">which to set</a>).</td></tr>
+    <tr><th>Syllabus</th><td>Python guide 1.14 Iteration — <code>while condition:</code> (pre-condition) and <code>while True</code> … <code>break</code> (post-condition).</td></tr>
+  </table></div>
+
+  <div class="grid2">
+    <div>
+      <h3>Learning objectives</h3>
+      <ul>
+        <li>Distinguish count-controlled and condition-controlled loops.</li>
+        <li>Write a pre-condition <code>while</code> loop using set, test, change.</li>
+        <li>Validate input with a <code>while</code> loop.</li>
+        <li>Use <code>while True</code> with <code>break</code>.</li>
+        <li>Trace a <code>while</code> loop, including zero passes and infinite loops.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Success criteria — she can say "I can…"</h3>
+      <ul>
+        <li>…tell you whether a task needs <code>for</code> or <code>while</code>, and why.</li>
+        <li>…point to the set, test and change lines in any <code>while</code> loop.</li>
+        <li>…turn "until X" into <code>while not X</code>.</li>
+        <li>…write a validation loop with a message and a re-input.</li>
+        <li>…predict the output of a loop that runs zero times.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Prior knowledge (Part C) — 3-minute Do Now</h3>
+  <p>Ask these before anything new. If she misses two or more, spend 5 minutes on <code>range</code> first.</p>
+  <div class="tw"><table>
+    <tr><th>Question</th><th>Answer</th></tr>
+    <tr><td>Which values does <code>range(2, 11, 3)</code> visit?</td><td>2, 5, 8</td></tr>
+    <tr><td>Fix <code>for count in range(1, 5):</code> so it includes 5.</td><td><code>range(1, 6)</code></td></tr>
+    <tr><td><code>total = 0</code> / <code>for n in range(1, 4):</code> / <code>total = total + n</code> / <code>print(total)</code> — output?</td><td><code>6</code></td></tr>
+  </table></div>
+
+  <h3>Key vocabulary</h3>
+  <div class="tw"><table>
+    <tr><th>Term</th><th>Meaning she should be able to give</th></tr>
+    <tr><td>Iteration</td><td>Repeating a block of code.</td></tr>
+    <tr><td>Count-controlled loop</td><td>Repeats a set number of times (<code>for</code> … <code>range</code>).</td></tr>
+    <tr><td>Condition-controlled loop</td><td>Repeats while a condition is True (<code>while</code>).</td></tr>
+    <tr><td>Pre-condition loop</td><td>Condition checked <em>before</em> each pass — may run zero times.</td></tr>
+    <tr><td>Post-condition loop</td><td>Condition checked inside/after the body — <code>while True</code> + <code>break</code>.</td></tr>
+    <tr><td>Infinite loop</td><td>A loop whose condition never becomes False.</td></tr>
+    <tr><td>Validation</td><td>Checking input is reasonable and asking again if not.</td></tr>
+    <tr><td><code>break</code></td><td>Leaves the loop it is in, immediately.</td></tr>
+  </table></div>
+
+  <h3>Before the session</h3>
+  <ul>
+    <li>Open a Python 3.10+ editor and check how to stop a running program (Stop button or <strong>Ctrl + C</strong>) — you'll demo an infinite loop.</li>
+    <li>Have paper or a whiteboard ready: she writes every answer by hand first, as in the exam.</li>
+    <li>Print or open the syllabus page (1.14 Iteration) — she will find the errors in it at step 11.</li>
+  </ul>
+</section>
+
+<!-- RUN SHEET -->
+<section class="card" id="runsheet">
+  <h2>Session 1 run sheet — 60 minutes</h2>
+  <p class="sub">One-to-one: she drives the keyboard whenever she is writing code; you drive only for demos.</p>
+  <div class="tw"><table>
+    <tr><th>Time</th><th>Phase</th><th>You</th><th>She</th><th>Check</th></tr>
+    <tr><td>0–3</td><td>Do Now</td><td>Ask the 3 prior-knowledge questions.</td><td>Answers on paper.</td><td>2+ correct → move on.</td></tr>
+    <tr><td>3–13</td><td>Steps 01–02 · <code>for</code> vs <code>while</code></td><td>Show both versions. Ask her to predict, then run.</td><td>Labels set / test / change on the <code>while</code> version.</td><td>Hinge H1.</td></tr>
+    <tr><td>13–20</td><td>Steps 03–04 · cooling + infinite loop</td><td>Live-code script part 1 and 2.</td><td>Predicts passes; says what would stop the loop.</td><td>"Which line changes the condition?"</td></tr>
+    <tr><td>20–31</td><td>Steps 05–07 · passcode, "until", debug</td><td>Remove the first input live → <code>NameError</code>.</td><td>Fixes the countdown bug and explains it in words.</td><td>Hinge H2.</td></tr>
+    <tr><td>31–36</td><td>Step 08 · trace</td><td>Stay quiet. Reveal only when the table is full.</td><td>Completes the coins trace on paper.</td><td>Condition column filled every row.</td></tr>
+    <tr><td>36–44</td><td>Steps 09–10 · validation</td><td>Ask her to choose 4 test values first.</td><td>Writes and tests the score validator.</td><td>Hinge H3. Boundaries 0 and 100 accepted.</td></tr>
+    <tr><td>44–49</td><td>Step 11 · <code>while True</code> + <code>break</code></td><td>Show the syllabus text. Ask: "Will this run?"</td><td>Finds the <code>continue</code> keyword error.</td><td>Hinge H4.</td></tr>
+    <tr><td>49–56</td><td>Steps 12–14 · exam practice</td><td>Time her: 5 minutes. Then hand over the mark scheme.</td><td>Answers, then self-marks.</td><td>Her mark vs yours.</td></tr>
+    <tr><td>56–60</td><td>Step 15 · close + exit ticket</td><td>Set homework tier from the result.</td><td>Exit ticket, no help.</td><td>3/3 → Silver/Gold; 0–1 → Bronze.</td></tr>
+  </table></div>
+</section>
+
+<!-- LIVE CODING -->
+<section class="card" id="demo">
+  <h2>Live-coding script</h2>
+  <p class="sub">Predict → Run → Investigate → Modify. Type slowly; make the mistakes on purpose.</p>
+  <ol class="demo">
+    <li><strong>Same output, two loops.</strong> Type the <code>for</code> version, run it. Then type <code>number = 1</code> and <code>while number &lt;= 5:</code> and <code>print(number)</code> — <em>stop</em>. Ask: <q>What happens if I run this now?</q> Run it, let it print 1s, stop it. Add <code>number = number + 1</code>. Ask: <q>What is in <code>number</code> after the loop?</q> Add <code>print(number)</code> at the end → <code>6</code>.</li>
+    <li><strong>Zero passes.</strong> In the cooling example, change <code>temperature = 35</code> to <code>28</code>. Ask her to predict first. Only the final line prints — the condition was already False.</li>
+    <li><strong>The variable that doesn't exist yet.</strong> In the passcode example, delete the first <code>input</code> line and run → <code>NameError: name 'passcode' is not defined</code>. Ask: <q>Why can't Python check the condition?</q> Put the line back.</li>
+    <li><strong>The step that jumps past.</strong> Type <code>n = 0</code> / <code>while n != 7:</code> / <code>n = n + 2</code>. Ask: <q>Will it stop?</q> Add <code>print(n)</code> inside to watch it run past 7, stop it, change <code>!=</code> to <code>&lt;</code>.</li>
+    <li><strong>The keyword trap.</strong> Copy the syllabus shopping loop exactly. Run → <code>SyntaxError</code>. Point out that <code>continue</code> is coloured as a keyword. Rename to <code>more</code> → now <code>NameError</code>. Add <code>more = "yes"</code> before the loop → it works.</li>
+  </ol>
+</section>
+
+<!-- HINGE -->
+<section class="card" id="hinge">
+  <h2>Hinge questions</h2>
+  <p class="sub">Ask at the point shown in the run sheet. Each wrong answer tells you exactly what to fix.</p>
+
+  <h3>H1 · after step 02 — zero passes</h3>
+<pre><code>n = 8
+while n &lt; 5:
+    print(n)
+    n = n + 1
+print("end")</code></pre>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Answer</th><th>If she chooses it…</th></tr>
+    <tr><td>A</td><td><code>8</code> then <code>end</code></td><td>She thinks the body always runs once. Reteach: the test comes first.</td></tr>
+    <tr class="right"><td>B — correct</td><td><code>end</code></td><td>Correct — <code>8 &lt; 5</code> is False at the start.</td></tr>
+    <tr><td>C</td><td>8, 9, 10… forever</td><td>She is matching "while" with "infinite". Ask: when is the condition checked?</td></tr>
+    <tr><td>D</td><td>nothing</td><td>She thinks the line after the loop is skipped too. Point at the indentation.</td></tr>
+  </table></div>
+
+  <h3>H2 · after step 06 — "until"</h3>
+  <p>"Keep asking until the user types <code>yes</code>." Which line starts the loop?</p>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Line</th><th>If she chooses it…</th></tr>
+    <tr><td>A</td><td><code>while answer == "yes":</code></td><td>She hasn't flipped "until". Say it as "keep going <em>while</em> it is not yes".</td></tr>
+    <tr class="right"><td>B — correct</td><td><code>while answer != "yes":</code></td><td>Correct.</td></tr>
+    <tr><td>C</td><td><code>if answer != "yes":</code></td><td>Selection, not iteration — asks only once.</td></tr>
+    <tr><td>D</td><td><code>while answer = "yes":</code></td><td><code>=</code> vs <code>==</code>, and not flipped.</td></tr>
+  </table></div>
+
+  <h3>H3 · before step 09 — validation condition</h3>
+  <p>An age is valid from 1 to 18. Which condition keeps asking while the age is <strong>invalid</strong>?</p>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Condition</th><th>If she chooses it…</th></tr>
+    <tr><td>A</td><td><code>age &lt; 1 and age &gt; 18</code></td><td>Never True — no number is both. Test it with -5.</td></tr>
+    <tr class="right"><td>B — correct</td><td><code>age &lt; 1 or age &gt; 18</code></td><td>Correct.</td></tr>
+    <tr><td>C</td><td><code>age &gt;= 1 and age &lt;= 18</code></td><td>This describes a <em>valid</em> age — it would loop on good input.</td></tr>
+    <tr><td>D</td><td><code>age &gt; 1 or age &lt; 18</code></td><td>Always True — every number passes one side.</td></tr>
+  </table></div>
+
+  <h3>H4 · after step 11 — <code>break</code></h3>
+<pre><code>count = 0
+while True:
+    count = count + 1
+    if count == 3:
+        break
+    print(count)
+print("done")</code></pre>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Output</th><th>If she chooses it…</th></tr>
+    <tr><td>A</td><td>1, 2, 3, done</td><td>She thinks <code>break</code> waits for the end of the pass.</td></tr>
+    <tr class="right"><td>B — correct</td><td>1, 2, done</td><td>Correct — <code>break</code> leaves immediately, before the <code>print</code>.</td></tr>
+    <tr><td>C</td><td>1, 2</td><td>She thinks <code>break</code> ends the whole program.</td></tr>
+    <tr><td>D</td><td>0, 1, 2, done</td><td>Order of lines — the update happens before the print.</td></tr>
+  </table></div>
+</section>
+
+<!-- MISCONCEPTIONS -->
+<section class="card" id="misc">
+  <h2>Misconception map</h2>
+  <div class="tw"><table>
+    <tr><th>Misconception</th><th>What you'll see</th><th>Quick diagnostic</th><th>Fix</th></tr>
+    <tr><td><code>while</code> moves the counter by itself</td><td>No update line → infinite loop</td><td>"Which line changes <code>number</code>?"</td><td>Label set / test / change on every loop.</td></tr>
+    <tr><td>The condition is checked all the time</td><td>Trace stops at 16 instead of 32</td><td>Trace with a condition column</td><td>"Python only looks at the <code>while</code> line at the top."</td></tr>
+    <tr><td>The body always runs once</td><td>H1 option A</td><td>Change the start value so the test is False</td><td>Run the zero-pass demo.</td></tr>
+    <tr><td>"Until" written as-is</td><td><code>while code == 323:</code></td><td>H2</td><td>Say the sentence aloud with "while not".</td></tr>
+    <tr><td><code>and</code> in a range check</td><td>Invalid input accepted</td><td>H3 — test with -5</td><td>"Can one number be in both places?"</td></tr>
+    <tr><td><code>if</code> used for validation</td><td>Second bad input accepted</td><td>Type two bad values in a row</td><td>Swap <code>if</code> for <code>while</code>, rerun.</td></tr>
+    <tr><td>No re-input inside the loop</td><td>"Invalid" prints forever</td><td>"How does the user get another try?"</td><td>Copy the <code>input</code> line into the loop.</td></tr>
+    <tr><td><code>break</code> ends everything</td><td>H4 option C; Challenge 5 nested loops</td><td>Put a <code>print</code> after the loop</td><td>"<code>break</code> leaves only the loop it is in."</td></tr>
+    <tr><td>Keyword as a variable name</td><td><code>SyntaxError</code> on <code>continue = …</code></td><td>Look at the editor colours</td><td>Rename: <code>more</code>, <code>answer</code>.</td></tr>
+  </table></div>
+</section>
+
+<!-- SUPPORT & STRETCH -->
+<section class="card" id="adapt">
+  <h2>Support and stretch</h2>
+  <div class="grid2">
+    <div class="box tip"><strong class="lbl">If she is stuck</strong>
+      <ul>
+        <li>Give her the frame and let her fill the gaps:<br><code>____ = ____</code><br><code>while ____:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;____</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;____ = ____</code></li>
+        <li>Stay with counting loops (steps 01–03) until set / test / change is automatic, then add <code>input</code>.</li>
+        <li>Pre-draw trace tables with the condition column already labelled.</li>
+        <li>Swap roles: she says each line, you type it. Then swap back.</li>
+        <li>Homework: Bronze P1–P2 plus Challenge 1 again.</li>
+      </ul>
+    </div>
+    <div class="box ext"><strong class="lbl">If she is flying</strong>
+      <ul>
+        <li>Write the step 11 shopping loop with <code>break</code> at the <strong>end</strong> and explain what changes.</li>
+        <li>"Can every <code>for</code> be a <code>while</code>? Can every <code>while</code> be a <code>for</code>?" (Yes; no — the number of passes may be unknown.)</li>
+        <li>Add an attempt limit to the passcode door without looking at Challenge 3.</li>
+        <li>Start Challenge 5 (ferry boarding) in session 1.</li>
+        <li>Homework: Gold P6–P7.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- EXIT TICKET -->
+<section class="card" id="exit">
+  <h2>Exit ticket — 5 minutes, no help</h2>
+  <div class="tw"><table>
+    <tr><th>#</th><th>Question</th><th>Answer</th></tr>
+    <tr><td>1</td><td>Name the two types of loop and say when you would use each.</td><td>Count-controlled (<code>for</code>) when the number of passes is known; condition-controlled (<code>while</code>) when it repeats until something changes.</td></tr>
+    <tr><td>2</td><td>Use a <code>while</code> loop to print 3, 6, 9, 12.</td><td><pre><code>number = 3
+while number &lt;= 12:
+    print(number)
+    number = number + 3</code></pre></td></tr>
+    <tr><td>3</td><td>What is wrong?<pre><code>pin = int(input())
+while pin != 1234:
+    print("Wrong")
+print("Welcome")</code></pre></td><td>No input inside the loop — a wrong PIN prints <code>Wrong</code> forever. Add <code>pin = int(input())</code> under <code>print("Wrong")</code>.</td></tr>
+  </table></div>
+  <p><strong>Use the result:</strong> 3/3 → Silver and Gold practice · 2/3 → Bronze + Silver · 0–1 → reteach set / test / change at the start of session 2.</p>
+</section>
+
+<!-- EXAM TECHNIQUE -->
+<section class="card" id="exam">
+  <h2>Exam technique for this topic</h2>
+  <ul>
+    <li><strong>"Until" questions:</strong> the condition is the opposite. Underline "until" in the question and write the flipped version in the margin.</li>
+    <li><strong>Python only:</strong> answers written as <code>REPEAT … UNTIL</code> or <code>WHILE … DO … ENDWHILE</code> do not score the programming marks in the 2029 papers.</li>
+    <li><strong>Validation marks</strong> usually need three things: the loop condition, a message, and the re-input <em>inside</em> the loop.</li>
+    <li><strong>Trace tables:</strong> one row per pass, check the condition before each row, and remember the loop variable usually ends past the limit.</li>
+    <li><strong>Choose the loop:</strong> if a question asks "why a <code>while</code> loop?", the mark is for "the number of iterations is not known in advance".</li>
+    <li><strong>Test data:</strong> for a validation question, give normal, boundary and invalid values — e.g. 50, 0, 100, -1, 101.</li>
+    <li><strong>Use the given names:</strong> if the question names the variable, use that exact name — and never a keyword.</li>
+  </ul>
+</section>
+
+
+
+
+<section class="card" id="syllabus">
+  <h2>Two errors in the syllabus examples</h2>
+  <p>I ran both Cambridge examples from the Python guide (1.14 Iteration). Teach the corrected versions, and use the errors as a teaching point.</p>
+  <div class="tw"><table>
+    <tr><th>Syllabus example</th><th>Problem</th><th>Fix used in this lesson</th></tr>
+    <tr><td><code>while True:</code> shopping list using <code>continue = input("more items?")</code></td><td><code>continue</code> is a Python keyword. The program stops with a <code>SyntaxError</code> before it runs.</td><td>Rename to <code>more</code>.</td></tr>
+    <tr><td>Same example: <code>if continue == "no":</code> is the first line inside the loop</td><td>The variable is tested before it is ever given a value — a <code>NameError</code> on the first pass, even after renaming.</td><td>Set <code>more = "yes"</code> before the loop.</td></tr>
+    <tr><td><code>while passcode != 323:</code></td><td>The snippet shows no first <code>input</code>, so <code>passcode</code> has no value when the <code>while</code> line runs.</td><td>Ask for the passcode once before the loop.</td></tr>
+  </table></div>
+  <p>The shopping example also uses <code>items.append(item)</code>. Lists come next, so the lesson counts the items instead. Return to the full example in Part E.</p>
+  <div class="box tip"><strong class="lbl">Why "post-condition"?</strong>
+    Cambridge calls <code>while True</code> … <code>break</code> a post-condition loop, but their example puts the <code>if … break</code> at the <strong>top</strong> of the block. The lesson shows that layout (to match the guide) and the version with <code>break</code> at the <strong>end</strong>, where the body always runs at least once — the true post-condition behaviour. Accept either in answers.
+  </div>
+</section>
+
+<!-- LESSON -->
+<section class="card" id="lesson-loops">
+  <div class="sec-head">
+    <div><h2>Lesson: Condition-controlled loops — <code>while</code></h2>
+    <p class="sub">15 core steps · 1.14 Iteration · starts with <code>for</code> and <code>while</code> side by side</p></div>
+    <span class="marks">Lesson plan</span>
+  </div>
+  <p>Every code block and sample run has been tested in Python 3. Each step opens with a <strong>teacher note</strong>: its purpose, what to say or ask, what to watch for, and a time guide. Click a step to open it.</p>
+  <p class="noprint"><button type="button" onclick="document.querySelectorAll('#lesson-loops details').forEach(function(d){d.open=true;})">Open all steps</button>
+  <button type="button" class="ghost" onclick="document.querySelectorAll('#lesson-loops details').forEach(function(d){d.open=false;})">Close all</button></p>
+  <details class="step" open>
+    <summary><span class="sn">01</span>Intro — for and while: two ways to repeat</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>5 min</span></div><dl>
+<dt>Purpose</dt><dd>Anchor the new idea in something she already knows.</dd>
+<dt>Say / ask</dt><dd>“Before I run the <code>while</code> version — what will it print? What’s stored in <code>number</code> at the end?”</dd>
+<dt>Watch for</dt><dd>Expecting <code>while</code> to add 1 by itself.</dd>
+</dl></div>
+<p>You already print 1 to 5 with a <code>for</code> loop. Here is the same job done both ways.</p>
+<pre><code># Count-controlled: for
+for number in range(1, 6):
+    print(number)
+</code></pre>
+<pre><code># Condition-controlled: while
+number = 1
+while number &lt;= 5:
+    print(number)
+    number = number + 1
+</code></pre>
+<p><strong>Output (both programs)</strong></p>
+<pre><code>1
+2
+3
+4
+5
+</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>for</code> with <code>range</code></th>
+<th><code>while</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type of loop</td>
+<td>Count-controlled</td>
+<td>Condition-controlled (pre-condition)</td>
+</tr>
+<tr>
+<td>Use it when…</td>
+<td>you know <strong>how many times</strong> before the loop starts</td>
+<td>you repeat <strong>until something changes</strong>: a correct passcode, a valid age, a "no"</td>
+</tr>
+<tr>
+<td>Counter set up by…</td>
+<td><code>range</code></td>
+<td><strong>you</strong>, before the loop</td>
+</tr>
+<tr>
+<td>Counter moved by…</td>
+<td><code>range</code></td>
+<td><strong>you</strong>, inside the loop</td>
+</tr>
+<tr>
+<td>Stops when…</td>
+<td>the values run out</td>
+<td>the condition becomes <code>False</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Programming answers for exams from 2029 are Python 3.10 or higher. Use four-space indents, double quotes, and ALL CAPITALS for a constant. Do not write <code>DECLARE</code>, <code>REPEAT</code>, <code>UNTIL</code>, <code>ENDWHILE</code> or arrows.</p>
+<p><strong>By the end you can:</strong></p>
+<ul>
+<li>rewrite a <code>for</code> loop as a <code>while</code> loop, and choose the right one for a question</li>
+<li>write a <code>while</code> loop that validates input</li>
+<li>use <code>while True</code> with <code>break</code></li>
+<li>trace a <code>while</code> loop and spot a loop that never ends</li>
+</ul>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">02</span>Learn — How a while loop works</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>5 min</span></div><dl>
+<dt>Purpose</dt><dd>Build the set / test / change model.</dd>
+<dt>Say / ask</dt><dd>“Point to the line that sets, the line that tests, the line that changes.” Then ask <a href="#hinge">H1</a>.</dd>
+<dt>Watch for</dt><dd>Thinking the condition is checked in the middle of the body.</dd>
+</dl></div>
+<pre><code>while condition:
+    statements
+</code></pre>
+<ol>
+<li>Python checks the <strong>condition first</strong>. This is why the syllabus calls it a <strong>pre-condition loop</strong>.</li>
+<li>If the condition is <code>True</code>, the indented lines run, then Python goes back and checks again.</li>
+<li>When the condition is <code>False</code>, the loop ends and the next unindented line runs.</li>
+</ol>
+<p>Two things follow from this:</p>
+<ul>
+<li><strong>If the condition is <code>False</code> at the start, the body never runs</strong>, not even once.</li>
+<li><strong>Something inside the loop must change the condition.</strong> If nothing changes it, the loop never ends.</li>
+</ul>
+<p>The three-part pattern for a <code>while</code> loop:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Where</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Set the variable</td>
+<td><strong>before</strong> the loop</td>
+<td><code>number = 1</code></td>
+</tr>
+<tr>
+<td>2. Test it</td>
+<td>the <code>while</code> line</td>
+<td><code>while number &lt;= 5:</code></td>
+</tr>
+<tr>
+<td>3. Change it</td>
+<td><strong>inside</strong> the loop</td>
+<td><code>number = number + 1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Quick check:</strong> after the <code>while</code> version in step 01 finishes, what value is stored in <code>number</code>? <em>(6 — the loop ends when <code>6 &lt;= 5</code> is False.)</em></p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">03</span>Worked example — Cooling the room</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>3 min</span></div><dl>
+<dt>Purpose</dt><dd>A loop where the condition, not a count, decides.</dd>
+<dt>Say / ask</dt><dd>“How many times will <em>Cooling</em> print?” Then change the start to 28 and ask again.</dd>
+<dt>Watch for</dt><dd>Counting 6 passes (including 30).</dd>
+</dl></div>
+<p>The air conditioner runs <strong>while</strong> the room is too hot. We don't know the number of passes in advance; the temperature decides.</p>
+<pre><code>temperature = 35
+while temperature &gt; 30:
+    print(&quot;Cooling the room&quot;)
+    temperature = temperature - 1
+print(&quot;Temperature is comfortable&quot;)
+</code></pre>
+<p><strong>Output</strong></p>
+<pre><code>Cooling the room
+Cooling the room
+Cooling the room
+Cooling the room
+Cooling the room
+Temperature is comfortable
+</code></pre>
+<p><strong>What this does:</strong> the condition is checked at 35, 34, 33, 32 and 31: five passes. When <code>temperature</code> reaches 30, <code>30 &gt; 30</code> is <code>False</code>, so the loop ends and the final line prints once. Change the first line to <code>temperature = 28</code> and only the final line prints: the condition is <code>False</code> at the start.</p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">04</span>Learn — Loops that never end</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>4 min</span></div><dl>
+<dt>Purpose</dt><dd>Make infinite loops safe and normal.</dd>
+<dt>Say / ask</dt><dd>Run it live and stop it. “What one line would make this end?”</dd>
+<dt>Watch for</dt><dd>Worry that she has broken the computer — reassure her this happens to everyone.</dd>
+</dl></div>
+<p>If nothing inside the loop changes the condition, it stays <code>True</code> forever. This is an <strong>infinite loop</strong>.</p>
+<pre><code>temperature = 35
+while temperature &gt; 30:
+    print(&quot;Cooling the room&quot;)
+print(&quot;Temperature is comfortable&quot;)
+</code></pre>
+<p><code>temperature</code> is always 35, so <code>Cooling the room</code> prints forever. In most editors, press <strong>Ctrl + C</strong> (or the Stop button) to stop it.</p>
+<p>A loop can also never end because the condition can <strong>never</strong> become <code>False</code>:</p>
+<pre><code>number = 0
+while number != 7:
+    number = number + 2
+</code></pre>
+<p><code>number</code> goes 0, 2, 4, 6, 8, … and jumps straight past 7. Use <code>&lt;</code> or <code>&lt;=</code> instead of <code>!=</code> when the variable moves in steps.</p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">05</span>Worked example — The passcode door (syllabus example)</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>5 min</span></div><dl>
+<dt>Purpose</dt><dd>The syllabus pre-condition example, with input.</dd>
+<dt>Say / ask</dt><dd>“Why must the passcode be read before the loop?” Delete the line and run to show the <code>NameError</code>.</dd>
+<dt>Watch for</dt><dd>Leaving out the first <code>input</code>.</dd>
+</dl></div>
+<p>This is the Cambridge pre-condition example, completed so it runs. The syllabus version leaves out the first input: <code>passcode</code> must have a value <strong>before</strong> the <code>while</code> line can test it.</p>
+<pre><code>PASSCODE = 323
+passcode = int(input(&quot;Enter passcode: &quot;))
+while passcode != PASSCODE:
+    print(&quot;Invalid, input again&quot;)
+    passcode = int(input(&quot;Enter passcode: &quot;))
+print(&quot;Door open&quot;)
+</code></pre>
+<p><strong>Sample run</strong> (inputs 111, 500, 323)</p>
+<pre><code>Enter passcode: 111
+Invalid, input again
+Enter passcode: 500
+Invalid, input again
+Enter passcode: 323
+Door open
+</code></pre>
+<p><strong>What this does:</strong> the first <code>input</code> sets the variable (step 1). The <code>while</code> line tests it (step 2). The <code>input</code> inside the loop changes it (step 3). If the user types 323 first time, the loop body never runs and <code>Door open</code> prints straight away.</p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">06</span>Examiner tip — What a while answer needs</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>3 min</span></div><dl>
+<dt>Purpose</dt><dd>Give her the exam checklist and the “until” rule.</dd>
+<dt>Say / ask</dt><dd>Ask <a href="#hinge">H2</a>. Ask her to say “until 323” as a <code>while</code> line.</dd>
+<dt>Watch for</dt><dd>Writing <code>while passcode == 323:</code>.</dd>
+</dl></div>
+<ol>
+<li>The loop variable is given a value <strong>before</strong> the <code>while</code> line.</li>
+<li>The condition tests the <strong>right thing</strong>, with the right operator: <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>or</code> / <code>and</code>.</li>
+<li>Something <strong>inside</strong> the loop changes the variable: a new <code>input</code>, or <code>+ 1</code>, <code>- 1</code>, <code>* 2</code>.</li>
+<li>The message after the loop is <strong>not indented</strong>, so it prints once.</li>
+</ol>
+<p>If the question says "repeat until…", turn it round: a <code>while</code> loop repeats <strong>while the opposite is true</strong>. "Until the passcode is 323" becomes <code>while passcode != 323:</code>.</p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">07</span>Your turn — Find the logic error</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>3 min</span></div><dl>
+<dt>Purpose</dt><dd>Debugging an infinite loop.</dd>
+<dt>Say / ask</dt><dd>Don’t hint. “Explain in one sentence why it never stops.”</dd>
+<dt>Watch for</dt><dd>Adding the update <em>after</em> the loop.</dd>
+</dl></div>
+<p>This program should count down 5, 4, 3, 2, 1 and then print <code>Lift off</code>. It prints <code>5</code> forever. Find the error before you reveal the fix.</p>
+<pre><code>seconds = 5
+while seconds &gt; 0:
+    print(seconds)
+print(&quot;Lift off&quot;)
+</code></pre>
+<p><strong>Reveal fix:</strong> nothing inside the loop changes <code>seconds</code>, so <code>seconds &gt; 0</code> is always <code>True</code>. Add the update inside the loop:</p>
+<pre><code>seconds = 5
+while seconds &gt; 0:
+    print(seconds)
+    seconds = seconds - 1
+print(&quot;Lift off&quot;)
+</code></pre>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">08</span>Trace table — Doubling coins</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>5 min</span></div><dl>
+<dt>Purpose</dt><dd>Accurate tracing.</dd>
+<dt>Say / ask</dt><dd>Stay quiet while she fills the table on paper. Then: “Why is <code>coins</code> 32, not 20?”</dd>
+<dt>Watch for</dt><dd>Stopping at 16, or leaving out the condition column.</dd>
+</dl></div>
+<pre><code>coins = 1
+days = 0
+while coins &lt; 20:
+    coins = coins * 2
+    days = days + 1
+print(days)
+</code></pre>
+<p>Write one row each time the loop body runs. Check the condition <strong>before</strong> each row.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th><code>coins &lt; 20</code>?</th>
+<th>coins</th>
+<th>days</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(start)</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1 &lt; 20 → True</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2 &lt; 20 → True</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4 &lt; 20 → True</td>
+<td>8</td>
+<td>3</td>
+</tr>
+<tr>
+<td>8 &lt; 20 → True</td>
+<td>16</td>
+<td>4</td>
+</tr>
+<tr>
+<td>16 &lt; 20 → True</td>
+<td>32</td>
+<td>5</td>
+</tr>
+<tr>
+<td>32 &lt; 20 → False</td>
+<td><em>loop ends</em></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Output:</strong> <code>5</code></p>
+<p>The last check is <code>False</code>, so it gets no new values. Notice that <code>coins</code> ends at 32, <strong>past</strong> 20. A <code>while</code> loop only checks at the top, so the last pass can overshoot.</p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">09</span>Your turn — Write it out first: validate a score</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>5 min</span></div><dl>
+<dt>Purpose</dt><dd>Validation — the most common exam use of <code>while</code>.</dd>
+<dt>Say / ask</dt><dd>Ask <a href="#hinge">H3</a> first. She writes on paper before typing.</dd>
+<dt>Watch for</dt><dd>Using <code>and</code>, or <code>if</code> instead of <code>while</code>.</dd>
+</dl></div>
+<p>A teacher types in a test score. Only 0 to 100 is allowed. Write a program that:</p>
+<ol>
+<li>asks for a score with <code>Score (0-100):</code></li>
+<li>while the score is below 0 <strong>or</strong> above 100, prints <code>Invalid score</code> and asks again</li>
+<li>when the score is valid, prints <code>Score saved: 75</code> (with the real score)</li>
+</ol>
+<p>Write yours on paper before you open the editor.</p>
+<p><strong>Show the answer</strong></p>
+<pre><code>score = int(input(&quot;Score (0-100): &quot;))
+while score &lt; 0 or score &gt; 100:
+    print(&quot;Invalid score&quot;)
+    score = int(input(&quot;Score (0-100): &quot;))
+print(&quot;Score saved: &quot; + str(score))
+</code></pre>
+<p>The condition describes an <strong>invalid</strong> score. Use <code>or</code>: a score cannot be below 0 <strong>and</strong> above 100 at the same time, so <code>and</code> would never be <code>True</code>.</p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">10</span>Practice — Run the validation</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>3 min</span></div><dl>
+<dt>Purpose</dt><dd>Choosing test data.</dd>
+<dt>Say / ask</dt><dd>“Give me a normal value, two boundary values and two invalid ones.”</dd>
+<dt>Watch for</dt><dd>Testing only one bad value.</dd>
+</dl></div>
+<p>Run your program and type <strong>-5</strong>, then <strong>120</strong>, then <strong>75</strong>. The printed lines must be:</p>
+<pre><code>Invalid score
+Invalid score
+Score saved: 75
+</code></pre>
+<p>Now test the <strong>boundaries</strong>: 0 and 100 must be accepted straight away; -1 and 101 must be rejected. If 100 is rejected, check your <code>&gt;</code> and <code>&gt;=</code>.</p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">11</span>Learn — while True and break (post-condition loop)</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>5 min</span></div><dl>
+<dt>Purpose</dt><dd>The second syllabus construct — and reading the syllabus critically.</dd>
+<dt>Say / ask</dt><dd>Show the syllabus text: “Will this run?” Let her find the <code>continue</code> error. Then ask <a href="#hinge">H4</a>.</dd>
+<dt>Watch for</dt><dd>Thinking <code>break</code> ends the whole program.</dd>
+</dl></div>
+<p>The syllabus gives a second <code>while</code> construct. <code>while True</code> would repeat forever, so an <code>if</code> with <code>break</code> inside the loop ends it. <code>break</code> stops the loop at once and jumps to the first line after it.</p>
+<p>The Cambridge shopping example, corrected so it runs. Lists come later, so this version counts the items instead of storing them:</p>
+<pre><code>more = &quot;yes&quot;
+count = 0
+while True:
+    if more == &quot;no&quot;:
+        break
+    item = input(&quot;Next item? &quot;)
+    count = count + 1
+    more = input(&quot;More items? (yes/no) &quot;)
+print(str(count) + &quot; items entered&quot;)
+</code></pre>
+<p><strong>Sample run</strong> (pen, yes, ruler, yes, book, no)</p>
+<pre><code>3 items entered
+</code></pre>
+<p><strong>Two fixes compared with the syllabus text:</strong></p>
+<ul>
+<li>The syllabus uses <code>continue</code> as a variable name. <strong><code>continue</code> is a Python keyword</strong>, so <code>continue = input(...)</code> is a <code>SyntaxError</code>. Use a name like <code>more</code> or <code>answer</code>.</li>
+<li>The variable is tested on the first pass, so it must be given a value <strong>before</strong> the loop: <code>more = "yes"</code>.</li>
+</ul>
+<p>Put the <code>if ... break</code> at the <strong>end</strong> of the loop and the body always runs <strong>at least once</strong>, because the test comes after the work. That is why it is called a post-condition loop:</p>
+<pre><code>count = 0
+while True:
+    item = input(&quot;Next item? &quot;)
+    count = count + 1
+    more = input(&quot;More items? (yes/no) &quot;)
+    if more == &quot;no&quot;:
+        break
+print(str(count) + &quot; items entered&quot;)
+</code></pre>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">12</span>Exam practice</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>5 min</span></div><dl>
+<dt>Purpose</dt><dd>Exam practice under time.</dd>
+<dt>Say / ask</dt><dd>Set a 5-minute timer. No help.</dd>
+<dt>Watch for</dt><dd>Using <code>for</code> in the first question.</dd>
+</dl></div>
+<p><strong>Tens without for [3 marks]</strong></p>
+<p>Using a <code>while</code> loop, <strong>not</strong> <code>for</code>, write a program that prints 10, 20, 30, 40 and 50 on separate lines.</p>
+<p><strong>Show the answer</strong></p>
+<pre><code>amount = 10
+while amount &lt;= 50:
+    print(amount)
+    amount = amount + 10
+</code></pre>
+<p><strong>How many passes? [3 marks]</strong></p>
+<pre><code>tickets = 7
+while tickets &gt; 0:
+    tickets = tickets - 3
+print(tickets)
+</code></pre>
+<p>State the output, state how many times the loop body runs, and explain why the output is not 0.</p>
+<p><strong>Show the answer:</strong> the output is <code>-2</code>. The body runs 3 times (7 → 4 → 1 → -2). The condition is only checked at the top of the loop. When <code>tickets</code> is 1, <code>1 &gt; 0</code> is <code>True</code>, so the body runs once more and takes it below 0.</p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">13</span>Mark scheme (teacher only: students cannot see this)</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>1 min</span></div><dl>
+<dt>Purpose</dt><dd>Self-assessment.</dd>
+<dt>Say / ask</dt><dd>She marks her own answers with the scheme first; then compare with your marking.</dd>
+<dt>Watch for</dt><dd>Being generous with “nearly right” code.</dd>
+</dl></div>
+<p><strong>6 marks</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>Point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tens: variable set to 10 <strong>before</strong> the <code>while</code> line.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Tens: condition <code>amount &lt;= 50</code> (or <code>&lt; 51</code>, <code>&lt; 60</code>).</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Tens: variable increased by 10 <strong>inside</strong> the loop, and <code>print</code> inside the loop.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Passes: output <code>-2</code>.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Passes: the body runs 3 times.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Passes: the condition is only checked at the start of each pass / 1 &gt; 0 is still True.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not award the tens marks to a <code>for</code> loop: the question says <code>while</code>. Do not award marks for pseudocode (<code>WHILE ... DO</code>, <code>ENDWHILE</code>).</p>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">14</span>Learn — Before you leave the question</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>1 min</span></div><dl>
+<dt>Purpose</dt><dd>A checking habit.</dd>
+<dt>Say / ask</dt><dd>She reads each checklist line aloud against her answer.</dd>
+<dt>Watch for</dt><dd>Skipping the “names” check.</dd>
+</dl></div>
+<p>Check your <code>while</code> answer against the Python guide (1.14 Iteration):</p>
+<ul>
+<li><strong>Set:</strong> does the loop variable have a value before the <code>while</code> line?</li>
+<li><strong>Test:</strong> is the condition the opposite of "until…"? Is <code>or</code> / <code>and</code> the right one?</li>
+<li><strong>Change:</strong> does something inside the loop change the variable, so the loop can end?</li>
+<li><strong>After:</strong> is the final message at the left edge, so it prints once?</li>
+<li><strong>Names:</strong> you did not use a Python keyword (<code>continue</code>, <code>break</code>, <code>if</code>, <code>for</code>, <code>while</code>) as a variable name.</li>
+</ul>
+    </div>
+  </details>
+  <details class="step">
+    <summary><span class="sn">15</span>Close — You can repeat until something changes</summary>
+    <div class="sbody">
+<div class="tnote"><div class="tn-h"><span>Teacher note</span><span>4 min</span></div><dl>
+<dt>Purpose</dt><dd>Consolidate and diagnose.</dd>
+<dt>Say / ask</dt><dd>“Tell me the take-aways in your own words.” Then the <a href="#exit">exit ticket</a>.</dd>
+<dt>Watch for</dt><dd>Reciting without being able to apply — the exit ticket checks this.</dd>
+</dl></div>
+<p>You can choose between <code>for</code> and <code>while</code>, write a pre-condition <code>while</code> loop, validate input, and stop a <code>while True</code> loop with <code>break</code>.</p>
+<p><strong>Take to the exam:</strong></p>
+<ul>
+<li><code>for</code> = known number of passes, <code>while</code> = until a condition changes</li>
+<li>set the variable before, test it on the <code>while</code> line, change it inside</li>
+<li>if the condition is <code>False</code> at the start, the body never runs</li>
+<li>"until X" → <code>while not X</code></li>
+<li><code>break</code> ends the loop at once; never name a variable <code>continue</code></li>
+</ul>
+    </div>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Challenge lab overview — session 2</h2>
+  <p class="sub">Run under exam conditions: she works alone for 57 minutes, then you mark together.</p>
+  <p><strong>Progression:</strong> Part C covered count-controlled loops thoroughly (<code>range</code>, counters, accumulators, trace tables, selection inside loops). Part D starts from that knowledge: the first thing students see is the same job done with <code>for</code> and with <code>while</code>, so the new idea is only "you set and change the counter yourself, and the loop stops on a condition".</p>
+  <p><strong>Syllabus coverage (Python guide 1.14 Iteration):</strong> <code>while condition:</code> (pre-condition) and <code>while True:</code> … <code>break</code> (post-condition), alongside the <code>for … in range</code> construct already taught. <code>for … in list</code> is left for after lists.</p>
+  <p><strong>Scope:</strong> everything from Parts A–C plus <code>while</code>, <code>while True</code> and <code>break</code>. No lists or functions. Accept any correct in-scope answer.</p>
+  <div class="tw"><table>
+    <tr><th>Time</th><th>Challenge</th><th>Marks</th><th>Teacher focus</th></tr>
+    <tr><td>0–8</td><td>1 · <code>for</code> → <code>while</code></td><td>6</td><td>Set, test, change — say it aloud for each.</td></tr>
+    <tr><td>8–16</td><td>2 · How many passes?</td><td>6</td><td>Zero passes (ii) and infinite (iii) are the key ideas.</td></tr>
+    <tr><td>16–26</td><td>3 · Trace the passcode</td><td>7</td><td>One row per condition check; <code>and</code> with two exits.</td></tr>
+    <tr><td>26–36</td><td>4 · Debug</td><td>7</td><td>The <code>continue</code> keyword error — straight from the syllabus.</td></tr>
+    <tr><td>36–57</td><td>5 · Ferry boarding</td><td>14</td><td>Two loops; <code>break</code> leaves only the loop it is in.</td></tr>
+    <tr><td>57–60</td><td>Review</td><td>—</td><td>Checklist on their own code.</td></tr>
+    <tr><td>Homework</td><td>Practice P1–P7</td><td>21 pts</td><td>Self-checked against expected outputs.</td></tr>
+  </table></div>
+  <div class="box tip"><strong class="lbl">Grade guide (out of 40)</strong>
+    34+ secure · 26–33 developing well · 18–25 needs targeted practice · below 18 reteach steps 02 and 06 before lists.
+  </div>
+</section>
+
+<div class="part" id="answers"><h2>Part D · Answers and mark schemes</h2><p>Challenges 1–5 · 40 marks</p></div>
+
+<!-- C1 -->
+<section class="card">
+  <div class="sec-head"><h2>Challenge 1 · From <code>for</code> to <code>while</code></h2><span class="marks">6 marks</span></div>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>Model answer</th></tr>
+    <tr><td>1(a)</td><td><pre><code>seat = 1
+while seat &lt; 6:
+    print(seat)
+    seat = seat + 1</code></pre></td></tr>
+    <tr><td>1(b)</td><td><pre><code>step = 0
+while step &lt; 10:
+    print(step)
+    step = step + 2</code></pre></td></tr>
+    <tr><td>1(c)</td><td><pre><code>total = 0
+count = 1
+while count &lt; 11:
+    total = total + count
+    count = count + 1
+print(total)</code></pre>Output <code>55</code>. After the loop <code>count</code> holds <strong>11</strong> — the value that made the condition False.</td></tr>
+  </table></div>
+  <h4>Mark scheme</h4>
+  <ul class="ms">
+    <li>Each part: 1 mark for start value set before the loop <strong>and</strong> correct condition; 1 mark for the update inside the loop with identical output.</li>
+    <li>Accept <code>&lt;= 5</code>, <code>&lt;= 8</code> (or <code>&lt; 10</code>), <code>&lt;= 10</code>.</li>
+  </ul>
+  <div class="box mis"><strong class="lbl">Common misconceptions</strong>
+    <ul>
+      <li>Forgetting the update → infinite loop.</li>
+      <li>Updating <em>before</em> the <code>print</code> in 1(a) → prints 2 to 6.</li>
+      <li>Writing <code>while seat in range(1, 6):</code> — this is valid Python but doesn't move the counter, so it never ends. Award 0.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- C2 -->
+<section class="card">
+  <div class="sec-head"><h2>Challenge 2 · How many passes?</h2><span class="marks">6 marks</span></div>
+  <div class="tw"><table>
+    <tr><th>#</th><th>Passes</th><th>Output</th><th>Why</th></tr>
+    <tr><td>i</td><td>3</td><td><code>27</code></td><td>1 → 3 → 9 → 27; the last pass overshoots 10.</td></tr>
+    <tr><td>ii</td><td>0</td><td><code>done</code></td><td><code>10 &lt; 5</code> is False at the start — the body never runs.</td></tr>
+    <tr><td>iii</td><td>infinite</td><td>nothing</td><td>0, 2, 4, 6, 8… never equals 7.</td></tr>
+    <tr><td>iv</td><td>5</td><td><code>0</code></td><td>20 → 10 → 5 → 2 → 1 → 0.</td></tr>
+    <tr><td>v</td><td>3</td><td><code>***</code></td><td>"" → "*" → "**" → "***".</td></tr>
+    <tr><td>vi</td><td>3</td><td><code>-1</code></td><td>5 → 3 → 1 → -1; <code>1 &gt;= 0</code> is still True.</td></tr>
+  </table></div>
+  <ul class="ms"><li>1 mark per row: passes <strong>and</strong> output both correct.</li></ul>
+  <div class="box mis"><strong class="lbl">Common misconceptions</strong>
+    <ul>
+      <li>(i) and (vi): stopping at the boundary (output 9 or 1) — forgetting the check only happens at the top.</li>
+      <li>(ii): writing 1 pass / <code>Hi</code>, as if the body always runs once.</li>
+      <li>(iii): writing 4 passes / 8, assuming it stops "near" 7.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- C3 -->
+<section class="card">
+  <div class="sec-head"><h2>Challenge 3 · Trace the passcode door</h2><span class="marks">7 marks</span></div>
+  <h3>3(a) inputs 111, 323 <span class="qm">[3]</span></h3>
+  <div class="tw"><table>
+    <tr><th>code</th><th>attempts</th><th>Condition</th><th>Output</th></tr>
+    <tr><td>111</td><td>1</td><td>True</td><td><code>Invalid, input again</code></td></tr>
+    <tr><td>323</td><td>2</td><td>False</td><td><code>Door open</code></td></tr>
+  </table></div>
+  <h3>3(b) inputs 111, 222, 444 <span class="qm">[3]</span></h3>
+  <div class="tw"><table>
+    <tr><th>code</th><th>attempts</th><th>Condition</th><th>Output</th></tr>
+    <tr><td>111</td><td>1</td><td>True</td><td><code>Invalid, input again</code></td></tr>
+    <tr><td>222</td><td>2</td><td>True</td><td><code>Invalid, input again</code></td></tr>
+    <tr><td>444</td><td>3</td><td>False (<code>3 &lt; 3</code> is False)</td><td><code>Locked out</code></td></tr>
+  </table></div>
+  <ul class="ms">
+    <li>Each table: 1 mark <code>code</code>/<code>attempts</code> columns · 1 mark condition column · 1 mark outputs in order.</li>
+    <li>No row is needed for the third input in 3(a) — leaving the trap row empty is part of the mark.</li>
+  </ul>
+  <h3>3(c) <span class="qm">[1]</span></h3>
+  <p>The user could keep guessing for ever — there would be no limit on attempts, and <code>Locked out</code> could never be printed.</p>
+  <div class="box ext"><strong class="lbl">Extension</strong>
+    Change the program so the limit is a constant <code>MAX_TRIES</code>, and print how many attempts were left: <code>str(MAX_TRIES - attempts)</code>.
+  </div>
+</section>
+
+<!-- C4 -->
+<section class="card">
+  <div class="sec-head"><h2>Challenge 4 · Debug the ticket counter</h2><span class="marks">7 marks</span></div>
+  <div class="tw"><table>
+    <tr><th>Line</th><th>Error</th><th>Correction</th><th>Type</th></tr>
+    <tr><td>4</td><td><code>and</code> — a number can't be below 1 <em>and</em> above 10, so invalid input is never caught</td><td><code>or</code></td><td>Logic</td></tr>
+    <tr><td>7</td><td>Total is replaced, not added to</td><td><code>total = total + tickets</code></td><td>Logic</td></tr>
+    <tr><td>8</td><td><code>continue</code> is a Python keyword</td><td><code>more = input(...)</code></td><td>Syntax</td></tr>
+    <tr><td>9</td><td><code>=</code> used to compare</td><td><code>if more == "no":</code></td><td>Syntax</td></tr>
+    <tr><td>11</td><td>Indented inside the loop — prints after each order but <strong>not</strong> after the last one, because <code>break</code> jumps past it</td><td>Move to the left edge</td><td>Logic</td></tr>
+  </table></div>
+<pre><code>total = 0
+while True:
+    tickets = int(input("Tickets (1-10): "))
+    while tickets &lt; 1 or tickets &gt; 10:
+        print("Invalid")
+        tickets = int(input("Tickets (1-10): "))
+    total = total + tickets
+    more = input("Another order? ")
+    if more == "no":
+        break
+print("Total tickets: " + str(total))</code></pre>
+  <p><strong>4(b)</strong> printed lines: <code>Invalid</code> then <code>Total tickets: 7</code>.</p>
+  <ul class="ms">
+    <li>(a) 1 mark per error identified <strong>and</strong> corrected (max 5).</li>
+    <li>(b) 1 mark <code>Invalid</code> printed once · 1 mark <code>Total tickets: 7</code>.</li>
+  </ul>
+  <div class="box tip"><strong class="lbl">Teaching note</strong>
+    Line 8 is the same mistake as in the Cambridge guide. Show students that Python highlights <code>continue</code> as a keyword — a good habit is to check the colour of every variable name.
+  </div>
+</section>
+
+<!-- C5 -->
+<section class="card">
+  <div class="sec-head"><h2>Challenge 5 · Ferry boarding</h2><span class="marks">14 marks</span></div>
+<pre><code># Ferry boarding
+CAPACITY = 3
+ADULT_FARE = 35
+CHILD_FARE = 20
+CHILD_AGE = 12
+
+passengers = 0
+total = 0
+while True:
+    more = input("Another passenger? (yes/no): ")
+    if more == "no":
+        break
+    age = int(input("Age: "))
+    while age &lt; 0 or age &gt; 120:
+        print("Invalid age")
+        age = int(input("Age: "))
+    if age &lt; CHILD_AGE:
+        total = total + CHILD_FARE
+    else:
+        total = total + ADULT_FARE
+    passengers = passengers + 1
+    if passengers == CAPACITY:
+        print("Ferry full")
+        break
+
+print("Passengers: " + str(passengers))
+print("Fares: " + str(total) + " baht")</code></pre>
+  <div class="tw"><table>
+    <tr><th>Inputs</th><th>Printed lines (tested)</th></tr>
+    <tr><td>yes, 30, yes, 8, no</td><td><code>Passengers: 2</code> · <code>Fares: 55 baht</code></td></tr>
+    <tr><td>yes, 150, 40, no</td><td><code>Invalid age</code> · <code>Passengers: 1</code> · <code>Fares: 35 baht</code></td></tr>
+    <tr><td>no</td><td><code>Passengers: 0</code> · <code>Fares: 0 baht</code></td></tr>
+    <tr><td>yes, 10, yes, 20, yes, 70</td><td><code>Ferry full</code> · <code>Passengers: 3</code> · <code>Fares: 90 baht</code></td></tr>
+    <tr><td>yes, -1, 12, no <em>(predict)</em></td><td><code>Invalid age</code> · <code>Passengers: 1</code> · <code>Fares: 35 baht</code> — 12 is not under 12</td></tr>
+  </table></div>
+  <h4>Mark scheme</h4>
+  <div class="tw"><table>
+    <tr><th>Criterion</th><th>Marks</th></tr>
+    <tr><td>Four constants in CAPITALS and used (no retyped numbers)</td><td>1</td></tr>
+    <tr><td><code>passengers</code> and <code>total</code> set to 0 before the loop</td><td>1</td></tr>
+    <tr><td><code>while True</code> with the yes/no question inside</td><td>1</td></tr>
+    <tr><td><code>if more == "no":</code> + <code>break</code></td><td>2</td></tr>
+    <tr><td>Validation <code>while</code> using <code>or</code> with correct boundaries</td><td>2</td></tr>
+    <tr><td>Age asked again <strong>inside</strong> the validation loop</td><td>1</td></tr>
+    <tr><td>Fare chosen with <code>&lt; CHILD_AGE</code> and added to the running total</td><td>2</td></tr>
+    <tr><td>Passenger counter increased once per valid passenger</td><td>1</td></tr>
+    <tr><td>Capacity check prints <code>Ferry full</code> and breaks</td><td>2</td></tr>
+    <tr><td>Both final lines printed once, after the loop, exact format</td><td>1</td></tr>
+    <tr><th>Total</th><th>14</th></tr>
+  </table></div>
+  <p>Accept a <code>while passengers &lt; CAPACITY:</code> outer loop with the "no" check and <code>break</code> inside — but it must still print <code>Ferry full</code> when full (max 13 if the message is missing).</p>
+  <div class="box mis"><strong class="lbl">Common misconceptions</strong>
+    <ul>
+      <li>Using <code>if</code> instead of <code>while</code> for validation — only rejects one bad age.</li>
+      <li>Counting the passenger <em>before</em> validation, or counting invalid attempts.</li>
+      <li>Thinking the inner <code>while</code>'s end stops the outer loop.</li>
+      <li><code>passengers &gt; CAPACITY</code> — lets a fourth passenger on.</li>
+      <li><code>age &lt;= CHILD_AGE</code> — the 12-year-old test catches it.</li>
+    </ul>
+  </div>
+  <div class="box ext"><strong class="lbl">Extension</strong>
+    <ul>
+      <li>Count children and adults separately and print both.</li>
+      <li>Accept <code>"No"</code> and <code>"NO"</code> with <code>more.lower() == "no"</code>.</li>
+      <li>Explain why this program needs <code>while</code> and not <code>for</code>. (The number of passengers is not known before the loop starts.)</li>
+    </ul>
+  </div>
+</section>
+
+<div class="part" id="exam-answers"><h2>Exam practice paper — answers and mark schemes</h2><p>6 questions · 40 marks · original Cambridge-style questions (not past-paper questions)</p></div>
+
+<section class="card">
+  <h2>How to use the paper</h2>
+  <div class="tw"><table>
+    <tr><th>Questions</th><th>Use</th><th>One-to-one approach</th></tr>
+    <tr><td>Q1–Q3</td><td>Guided practice</td><td>She writes; you ask "set, test, change?" before she runs it.</td></tr>
+    <tr><td>Q4–Q5</td><td>Independent programming</td><td>No help for 10 minutes each, then review together.</td></tr>
+    <tr><td>Q6</td><td>Final exam-style assessment</td><td>Timed (8 minutes), on paper, marked with the scheme below.</td></tr>
+  </table></div>
+  <h3>Changes made to the draft questions</h3>
+  <div class="tw"><table>
+    <tr><th>Question</th><th>Problem in the draft</th><th>Change</th></tr>
+    <tr><td>Q4 trace</td><td>"How many times does the loop execute?" has two correct answers: <strong>2</strong> if the PIN is input once before the loop (syllabus layout) or <strong>3</strong> with a <code>pin = 0</code> starting value. Both were run and tested.</td><td>Now asks how many times <code>Incorrect PIN. Try again.</code> is displayed — <strong>2</strong> for either layout.</td></tr>
+    <tr><td>Q5</td><td>Needed <code>[]</code>, <code>append()</code>, <code>for item in items</code> and <code>len()</code> — lists haven't been taught.</td><td>Rewritten with a string and a counter. Same example interaction. The list version is kept for Part E (below).</td></tr>
+    <tr><td>All</td><td>No mark schemes.</td><td>Point-by-point schemes added; totals unchanged (40).</td></tr>
+  </table></div>
+</section>
+
+<section class="card">
+  <h3>Q1 · School bus passengers <span class="qm">Bronze · 5</span></h3>
+<pre><code>passengers = 0
+while passengers &lt; 40:
+    passengers = passengers + 1
+    print(passengers)
+print("Bus is full")</code></pre>
+  <ul class="ms">
+    <li>1 — <code>passengers = 0</code> before the loop.</li>
+    <li>1 — <code>while passengers &lt; 40:</code></li>
+    <li>1 — <code>passengers = passengers + 1</code> inside the loop.</li>
+    <li>1 — count printed inside the loop, <strong>after</strong> the update (output 1 to 40).</li>
+    <li>1 — <code>Bus is full</code> printed once, after the loop.</li>
+  </ul>
+  <p class="sub">Watch for: printing before the update → 0 to 39. Accept <code>&lt;= 39</code>.</p>
+
+  <h3>Q2 · Water tank monitoring <span class="qm">Bronze · 6</span></h3>
+<pre><code>water_level = 20
+while water_level &lt; 50:
+    water_level = water_level + 5
+    print(water_level)
+print("Tank ready")</code></pre>
+  <p>Output: 25, 30, 35, 40, 45, 50, Tank ready. <strong>(a) 6 iterations · (b) 50 litres.</strong></p>
+  <ul class="ms">
+    <li>1 — <code>water_level = 20</code> · 1 — <code>while water_level &lt; 50:</code> · 1 — <code>+ 5</code> inside · 1 — level printed inside and <code>Tank ready</code> after.</li>
+    <li>1 — (a) 6 · 1 — (b) 50.</li>
+  </ul>
+  <p class="sub">Watch for: (a) 7 or (b) 55 — she thinks the loop checks after adding. "Until it reaches 50" became "while below 50" — ask her to say why.</p>
+  <div class="box ext"><strong class="lbl">Extension</strong> If the tank started at 52 litres, what would be displayed? (Only <code>Tank ready</code> — zero iterations.)</div>
+
+  <h3>Q3 · School library return system <span class="qm">Silver · 6</span></h3>
+<pre><code>days = 1
+while days &lt;= 7:
+    print(days)
+    days = days + 1
+print("Return your book today")</code></pre>
+  <ul class="ms">
+    <li>1 — <code>days = 1</code> and <code>while days &lt;= 7:</code> · 1 — <code>print(days)</code> inside · 1 — <code>days + 1</code> <strong>after</strong> the print · 1 — message after the loop.</li>
+    <li>2 — explanation: <code>&lt;= 7</code> includes day 7 (1); with <code>&lt; 7</code> the loop stops after day 6, so day 7 is never displayed (1).</li>
+  </ul>
+  <p class="sub">Tested: with <code>&lt; 7</code> the output is 1 to 6. Watch for the update placed before the print → 2 to 8.</p>
+
+  <h3>Q4 · ATM PIN verification <span class="qm">Silver · 7</span></h3>
+<pre><code>correct_pin = 2468
+pin = int(input("Enter PIN: "))
+while pin != correct_pin:
+    print("Incorrect PIN. Try again.")
+    pin = int(input("Enter PIN: "))
+print("Access granted")</code></pre>
+  <p>Trace (1234, 1111, 2468): the message is displayed <strong>2</strong> times; <code>Access granted</code> once.</p>
+  <ul class="ms">
+    <li>1 — <code>correct_pin = 2468</code> · 1 — PIN input before the loop, cast with <code>int()</code> · 1 — <code>while pin != correct_pin:</code></li>
+    <li>1 — message inside the loop · 1 — PIN input again inside the loop · 1 — <code>Access granted</code> after the loop.</li>
+    <li>1 — trace answer: 2.</li>
+  </ul>
+  <p>Also accept the <code>pin = 0</code> layout (input first inside the loop, then <code>if pin != correct_pin:</code> for the message) for full marks — it is correct, just longer.</p>
+  <p class="sub">Watch for: <code>if</code> instead of <code>while</code> (only one retry), or no input inside the loop (infinite loop).</p>
+
+  <h3>Q5 · Canteen ordering system <span class="qm">Gold · 8</span></h3>
+<pre><code>order = ""
+count = 0
+while True:
+    item = input("Enter food item: ")
+    if count &gt; 0:
+        order = order + ", "
+    order = order + item
+    count = count + 1
+    answer = input("Add another item? ")
+    if answer == "no":
+        break
+print("Your order: " + order)
+print("Total items: " + str(count))</code></pre>
+  <p>Tested: Sandwich, yes, Milk, yes, Apple, no → <code>Your order: Sandwich, Milk, Apple</code> · <code>Total items: 3</code>. One item → no comma.</p>
+  <ul class="ms">
+    <li>1 — <code>order = ""</code> and <code>count = 0</code> before the loop · 1 — <code>while True:</code> · 1 — item input inside.</li>
+    <li>1 — separator only between items (<code>if count &gt; 0</code> or equivalent) · 1 — item joined and count increased.</li>
+    <li>1 — "another item?" input and <code>if answer == "no":</code> · 1 — <code>break</code> · 1 — both lines after the loop, exact format.</li>
+  </ul>
+  <p class="sub">Watch for: <code>, </code> before the first item; a keyword such as <code>continue</code> used as the answer variable; output printed inside the loop.</p>
+  <div class="box tip"><strong class="lbl">Keep for Part E — the original list version</strong>
+<pre><code>items = []
+while True:
+    item = input("Enter food item: ")
+    items.append(item)
+    answer = input("Add another item? ")
+    if answer == "no":
+        break
+print("Your order:")
+for item in items:
+    print(item)
+print("Total items: " + str(len(items)))</code></pre>
+    Open Part E by asking her to turn her Q5 answer into this. It matches the Cambridge shopping example.
+  </div>
+
+  <h3>Q6 · Laboratory temperature monitoring <span class="qm">Gold · 8</span></h3>
+<pre><code>temperature = 35
+while temperature &gt; 25:
+    temperature = temperature - 2
+    print(temperature)
+print("Target temperature reached")</code></pre>
+  <p>Output: 33, 31, 29, 27, 25, Target temperature reached. <strong>(a) 5 · (b) 25°C · (c) infinite loop — the temperature stays 35, so the condition is always True.</strong></p>
+  <ul class="ms">
+    <li>1 — <code>temperature = 35</code> · 1 — <code>while temperature &gt; 25:</code> · 1 — <code>- 2</code> inside · 1 — temperature printed inside · 1 — message after.</li>
+    <li>1 — (a) 5 · 1 — (b) 25 · 1 — (c) infinite loop with the reason.</li>
+  </ul>
+  <p class="sub">Watch for: (b) 23 — she thinks it does one more pass. Extension: start at 36 → final 24, because the last pass overshoots.</p>
+</section>
+
+<section class="card">
+  <h2>Assessment coverage</h2>
+  <div class="tw"><table>
+    <tr><th>Skill</th><th>Questions</th></tr>
+    <tr><td>Initialisation and updating (set / change)</td><td>1, 2, 3, 6</td></tr>
+    <tr><td>Pre-condition <code>while</code></td><td>1, 2, 3, 4, 6</td></tr>
+    <tr><td>"Until" turned into a <code>while</code> condition</td><td>2, 4</td></tr>
+    <tr><td>Input-controlled loops</td><td>4, 5</td></tr>
+    <tr><td><code>while True</code> and <code>break</code></td><td>5</td></tr>
+    <tr><td>Accumulating a result (counter, string)</td><td>5</td></tr>
+    <tr><td>Tracing and counting iterations</td><td>2, 4, 6</td></tr>
+    <tr><td>Infinite loops</td><td>6</td></tr>
+  </table></div>
+  <p><strong>Grade guide (out of 40):</strong> 34+ secure · 26–33 developing well · 18–25 redo Q4 and Q6 next session · below 18 reteach set / test / change before lists.</p>
+</section>
+
+
+<div class="part" id="practice-answers"><h2>Practice Zone answers</h2><p>7 challenges · 21 practice points · Bronze 2 · Silver 3 · Gold 4</p></div>
+
+<section class="card">
+  <h2>Which practice to set</h2>
+  <div class="tw"><table>
+    <tr><th>Exit ticket / lab result</th><th>Set</th><th>Why</th></tr>
+    <tr><td>0–1 on the exit ticket, or under 18/40</td><td>P1, P2 + redo Challenge 1</td><td>Secure set / test / change before anything else.</td></tr>
+    <tr><td>2/3, or 18–29/40</td><td>P1, P3, P4, P5</td><td>Counting and input loops — the core exam skills.</td></tr>
+    <tr><td>3/3, or 30+/40</td><td>P4–P7</td><td>Validation, <code>//</code> and <code>%</code> in loops, and a <code>match-case</code> menu.</td></tr>
+  </table></div>
+  <p>She self-checks against the expected outputs on her page. In the next session, ask her to explain <em>one</em> program line by line rather than going through every answer.</p>
+</section>
+
+<section class="card">
+  <h3>P1 · Rocket countdown <span class="qm">Bronze · 2</span></h3>
+<pre><code>START = 10
+seconds = START
+while seconds &gt; 0:
+    print(seconds)
+    seconds = seconds - 1
+print("Lift off!")</code></pre>
+  <p>1 pt set/test/change correct · 1 pt <code>Lift off!</code> once, after the loop.</p>
+
+  <h3>P2 · for or while? <span class="qm">Bronze · 2</span></h3>
+  <p>a <code>for</code> (12 known) · b <code>while</code> (until correct) · c <code>for</code> (30 known) · d <code>while</code> (until a 6). 2 pts for all four with reasons, 1 pt for three.</p>
+
+  <h3>P3 · How long to double? <span class="qm">Silver · 3</span></h3>
+<pre><code>START = 1000
+TARGET = 2000
+savings = START
+years = 0
+while savings &lt; TARGET:
+    savings = savings + savings // 10
+    years = years + 1
+print("Years: " + str(years))
+print("Savings: " + str(savings))</code></pre>
+  <p><code>Years: 8</code> · <code>Savings: 2142</code>. Test: <code>TARGET = 1000</code> gives <code>Years: 0</code> — the condition is False at the start, so the body never runs. 1 pt loop condition · 1 pt growth + counter inside · 1 pt prints and test explanation.</p>
+
+  <h3>P4 · Guess the number <span class="qm">Silver · 3</span></h3>
+<pre><code>SECRET = 37
+guesses = 1
+guess = int(input("Guess: "))
+while guess != SECRET:
+    if guess &gt; SECRET:
+        print("Too high")
+    else:
+        print("Too low")
+    guess = int(input("Guess: "))
+    guesses = guesses + 1
+print("Correct in " + str(guesses) + " guesses")</code></pre>
+  <p>1 pt first input before the loop and <code>!=</code> condition · 1 pt clue selection · 1 pt counter and final line. First guess right → <code>Correct in 1 guesses</code> (extension: fix "guesses" with an <code>if</code>).</p>
+
+  <h3>P5 · Fill the bag <span class="qm">Silver · 3</span></h3>
+<pre><code>LIMIT = 100
+total = 0
+count = 0
+while total &lt;= LIMIT:
+    number = int(input("Number: "))
+    total = total + number
+    count = count + 1
+print("Numbers entered: " + str(count))
+print("Total: " + str(total))</code></pre>
+  <p>Prediction for <code>101</code>: <code>Numbers entered: 1</code> · <code>Total: 101</code>. The <code>input</code> can sit inside the loop here because the loop variable is <code>total</code>, which is set to 0 before the loop. 1 pt <code>&lt;= LIMIT</code> · 1 pt total and count inside · 1 pt prints after.</p>
+
+  <h3>P6 · Digit machine <span class="qm">Gold · 4</span></h3>
+<pre><code>number = 4729
+total = 0
+digits = 0
+while number &gt; 0:
+    total = total + number % 10
+    number = number // 10
+    digits = digits + 1
+print("Digit sum: " + str(total))
+print("Digits: " + str(digits))</code></pre>
+  <p>4729 → 22, 4 · 3150 → 9, 4 · 7 → 7, 1. 1 pt condition · 1 pt <code>% 10</code> added · 1 pt <code>// 10</code> update · 1 pt digit count and prints.</p>
+
+  <h3>P7 · Bank menu <span class="qm">Gold · 4</span></h3>
+<pre><code>balance = 100
+while True:
+    choice = input("1 Deposit  2 Withdraw  3 Balance  4 Quit: ")
+    match choice:
+        case "1":
+            amount = int(input("Amount: "))
+            balance = balance + amount
+            print("Balance: " + str(balance))
+        case "2":
+            amount = int(input("Amount: "))
+            if amount &gt; balance:
+                print("Not enough money")
+            else:
+                balance = balance - amount
+                print("Balance: " + str(balance))
+        case "3":
+            print("Balance: " + str(balance))
+        case "4":
+            print("Goodbye")
+            break
+        case _:
+            print("Invalid option")</code></pre>
+  <p>Test output: <code>Balance: 150</code>, <code>Not enough money</code>, <code>Balance: 120</code>, <code>Balance: 120</code>, <code>Goodbye</code>. 1 pt <code>while True</code> + <code>break</code> on 4 · 1 pt string cases · 1 pt withdraw check · 1 pt <code>case _</code>.</p>
+
+  <div class="box mis"><strong class="lbl">Patterns to watch</strong>
+    <ul>
+      <li>Asking for input only <em>inside</em> the loop when the condition tests that input (P4) → <code>NameError</code> on the first check.</li>
+      <li>Integer cases in P7 (<code>case 1:</code>) — <code>input()</code> gives a string.</li>
+      <li>Results printed inside the loop (P3, P6).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="card" id="next">
+  <h2>What comes next</h2>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>Topic</th><th>Builds on Part D</th></tr>
+    <tr><td>E</td><td>Lists — creating, indexes from 0, accessing, updating, <code>append()</code></td><td>Return to the Cambridge shopping example with <code>items.append(item)</code></td></tr>
+    <tr><td>F</td><td>Iterating through lists — <code>for element in list</code> and <code>for counter in range(len(list))</code></td><td>Compare with <code>while index &lt; len(list)</code></td></tr>
+    <tr><td>G</td><td>List processing — searching, counting, totals, averages, max/min</td><td>Linear search uses <code>while</code> + a found flag</td></tr>
+    <tr><td>H</td><td>Combined programming challenges</td><td>Lists, selection, <code>for</code>, <code>while</code> and validation together</td></tr>
+  </table></div>
+  <p>Before Part F, check that students can say what a list is, that indexes start at 0, how to get one element, and how <code>append()</code> works.</p>
+</section>
+
+<section class="card">
+  <h2>After the lesson — notes for your records</h2>
+  <div class="tw"><table>
+    <tr><th>Record</th><th>Session 1</th><th>Session 2</th></tr>
+    <tr><td>Do Now (out of 3)</td><td class="blank"></td><td>—</td></tr>
+    <tr><td>Hinge questions right first time (H1–H4)</td><td class="blank"></td><td>—</td></tr>
+    <tr><td>Exit ticket (out of 3)</td><td class="blank"></td><td>—</td></tr>
+    <tr><td>Challenge lab (out of 40) · her self-mark vs yours</td><td>—</td><td class="blank"></td></tr>
+    <tr><td>Exam paper (out of 40)</td><td>—</td><td class="blank"></td></tr>
+    <tr><td>Misconceptions seen (see map)</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Practice set for homework</td><td class="blank"></td><td class="blank"></td></tr>
+  </table></div>
+  <h3>Before moving on to lists</h3>
+  <ul>
+    <li>If Challenge 2 (ii) or (iii) lost marks, open the next lesson with three "how many passes?" questions.</li>
+    <li>If validation was weak in Challenge 5, redo Practice P4 and P5 together first.</li>
+    <li>She is ready for Part E when she can write a validation loop from a blank page in under 3 minutes.</li>
+  </ul>
+</section>
+
+
+</div>
+<script>
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll("#lesson-loops details").forEach(function (d) { d.open = true; });
+  });
+</script>
+</body>
+</html>

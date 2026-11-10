@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>While Loops Challenge Lab — Student</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f5fa; --card:#ffffff; --ink:#1b2130; --muted:#5d6577; --line:#e1e4ee; --field:#f6f7fc;
+    --brand:#5b4bdb; --brand-soft:#eeebff; --accent:#f59e0b;
+    --a:#5b4bdb; --b:#1f6fd1; --c:#0f8a74; --p:#d9730d; --g:#5b4bdb;
+    --code-bg:#161a26; --code-ink:#e6e9f2;
+    --tk-key:#c792ea; --tk-str:#c3e88d; --tk-num:#f78c6c; --tk-com:#8590a8; --tk-fn:#82aaff; --tk-bool:#ffcb6b;
+    --bronze:#b5651d; --silver:#64748b; --gold:#b98900;
+    --shadow:0 1px 2px rgba(20,25,40,.05),0 6px 20px rgba(20,25,40,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1218; --card:#181c26; --ink:#e8ebf3; --muted:#9aa3b6; --line:#2a3040; --field:#1f2431;
+      --brand:#9b90ff; --brand-soft:#262246; --a:#9b90ff; --b:#6aa8ff; --c:#3fd0b0; --p:#ffa24d; --g:#9b90ff;
+      --code-bg:#0b0d13; --bronze:#e08a45; --silver:#a3b1c6; --gold:#f0c040; --shadow:none; }
+    .tier{color:#14161c!important}
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:104px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 16px 80px}
+  a{color:var(--brand)}
+
+  /* hero */
+  header.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#4338ca 0%,#5b4bdb 45%,#0f8a74 130%);color:#fff;border-radius:22px;padding:32px 28px;margin-bottom:16px;box-shadow:var(--shadow)}
+  header.hero::after{content:"for  if  //  %  ==  and";position:absolute;right:-10px;bottom:-14px;font:700 64px/1 "JetBrains Mono",Consolas,monospace;opacity:.08;white-space:nowrap;pointer-events:none}
+  .brand{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;opacity:.9}
+  .hero h1{margin:8px 0 6px;font-size:32px;line-height:1.15;letter-spacing:-.01em}
+  .hero p{margin:0;opacity:.92}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;position:relative;z-index:1}
+  .pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:999px;font-size:13.5px}
+  .hero .save-note{margin-top:14px;font-size:13px;opacity:.85}
+
+  /* sticky nav */
+  nav.topnav{position:sticky;top:0;z-index:50;margin:0 -16px 20px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .navrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+  .navrow::-webkit-scrollbar{display:none}
+  .navrow a{flex:0 0 auto;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+  .navrow a .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .navrow a.active{background:var(--ink);color:var(--card);border-color:var(--ink)}
+  .progress{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .bar{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--c));border-radius:99px;transition:width .3s}
+
+  /* cards */
+  .card{--pc:var(--g);background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pc);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .card.pa{--pc:var(--a)} .card.pb{--pc:var(--b)} .card.pc{--pc:var(--c)} .card.pp{--pc:var(--p)}
+  .card.pg{border-left-color:var(--line)}
+  h2{margin:0 0 4px;font-size:21px;line-height:1.3;letter-spacing:-.005em}
+  h3{margin:22px 0 8px;font-size:16.5px}
+  .sub{color:var(--muted);margin:2px 0 12px;font-size:14px}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  h2.ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cnum{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:10px;background:var(--pc);color:#fff;font-size:15px;font-weight:800}
+  .marks{background:color-mix(in srgb,var(--pc) 14%,var(--card));color:var(--pc);font-weight:700;padding:5px 12px;border-radius:999px;font-size:13.5px;white-space:nowrap}
+  .qm{float:right;color:var(--pc);font-weight:700;font-size:13.5px;background:color-mix(in srgb,var(--pc) 12%,var(--card));padding:1px 8px;border-radius:6px}
+
+  /* code */
+  pre{background:var(--code-bg);color:var(--code-ink);padding:14px 16px;border-radius:12px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",Consolas,"Fira Code",monospace;margin:10px 0;border:1px solid rgba(255,255,255,.04)}
+  code{font-family:"JetBrains Mono",Consolas,"Fira Code",monospace;font-size:.88em;background:color-mix(in srgb,var(--pc,var(--brand)) 12%,var(--card));padding:1px 6px;border-radius:6px}
+  pre code{background:none;padding:0;font-size:inherit}
+  pre .k{color:var(--tk-key)} pre .s{color:var(--tk-str)} pre .n{color:var(--tk-num)} pre .c{color:var(--tk-com);font-style:italic} pre .f{color:var(--tk-fn)} pre .b{color:var(--tk-bool)}
+  pre.out{background:var(--field);color:var(--ink);border:1px dashed var(--line)}
+
+  /* tables + fields */
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .tw table{margin:0}
+  th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:middle}
+  tr>*:last-child{border-right:none}
+  tr:last-child>*{border-bottom:none}
+  th{background:color-mix(in srgb,var(--pc,var(--brand)) 10%,var(--card));font-weight:700;font-size:14px}
+  td.blank{min-width:110px}
+  td code{white-space:nowrap}
+  td input[type=text], td input:not([type]){width:100%;border:none;border-bottom:2px dashed color-mix(in srgb,var(--pc,var(--brand)) 45%,transparent);background:var(--field);color:var(--ink);font:14px "JetBrains Mono",Consolas,monospace;padding:6px 8px;border-radius:6px 6px 0 0}
+  input:focus,textarea:focus{outline:2px solid var(--pc,var(--brand));outline-offset:1px}
+  p > input:not([type]){border:none;border-bottom:2px dashed var(--line);background:var(--field);color:var(--ink);padding:4px 8px;border-radius:6px 6px 0 0;font:14px "JetBrains Mono",Consolas,monospace}
+  textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--field);color:var(--ink);font:14px/1.6 "JetBrains Mono",Consolas,"Fira Code",monospace;resize:vertical;tab-size:4}
+  textarea.short{min-height:84px}
+  input[type=checkbox]{accent-color:var(--pc,var(--brand));width:18px;height:18px}
+
+  /* boxes */
+  .rules{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card));padding:12px 16px;border-radius:0 12px 12px 0}
+  .rules ul{margin:6px 0 0;padding-left:20px}
+  table.ref td:first-child{font-size:17px;white-space:nowrap;text-align:center}
+  .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+  .ops div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ops strong{display:block;margin-bottom:4px}
+  details.hint{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:0;background:var(--field)}
+  details.hint summary{cursor:pointer;font-weight:600;color:var(--pc,var(--brand));padding:9px 14px;list-style:none}
+  details.hint summary::-webkit-details-marker{display:none}
+  details.hint[open]{padding-bottom:10px}
+  details.hint > :not(summary){margin-left:14px;margin-right:14px}
+  details.hint{font-size:15px}
+  .we-out{background:color-mix(in srgb,var(--pc) 10%,var(--card));border-radius:10px;padding:8px 14px;font:14px "JetBrains Mono",Consolas,monospace;margin:-4px 0 10px;white-space:pre-wrap}
+  .we-out b{font-family:"Inter","Segoe UI",system-ui,sans-serif;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:8px}
+
+  /* part banners */
+  .part{--pc:var(--a);display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 55%,#111827));color:#fff;border-radius:18px;padding:20px 22px;margin:40px 0 18px;box-shadow:var(--shadow)}
+  .part.part-b{--pc:var(--b)} .part.part-c{--pc:var(--c)} .part.part-p{--pc:var(--p)}
+  .part .pl{flex:0 0 auto;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.18);font:800 24px/1 "Inter",system-ui,sans-serif}
+  .part h2{margin:0;font-size:22px}
+  .part p{margin:4px 0 0;opacity:.92;font-size:14.5px}
+  .part code{background:rgba(255,255,255,.2);color:#fff}
+
+  /* practice */
+  .tier{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px;color:#fff}
+  .tier.bronze{background:var(--bronze)} .tier.silver{background:var(--silver)} .tier.gold{background:var(--gold)}
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+  .tiers div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--field)}
+  .tiers p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+
+  /* review */
+  ul.check{list-style:none;padding-left:0}
+  ul.check li{padding:7px 0;border-bottom:1px dashed var(--line)}
+  ul.check li:last-child{border-bottom:none}
+  ul.check label{display:block;position:relative;padding-left:30px;cursor:pointer}
+  ul.check input{position:absolute;left:0;top:4px;margin:0}
+  .score td input{width:72px;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--field);color:var(--ink);font-size:15px}
+  .score strong{font-size:17px;color:var(--brand)}
+  .grand{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 18px;border-radius:12px;background:linear-gradient(135deg,var(--a),var(--c));color:#fff;font-weight:700;font-size:18px}
+  button{background:var(--brand);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+  button.ghost{background:transparent;color:var(--muted);border:1.5px solid var(--line)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  #toTop{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+  #toTop.show{opacity:1;pointer-events:auto}
+
+  @media print{
+    body{background:#fff} nav.topnav,#toTop,.noprint{display:none!important}
+    .card,.part{break-inside:avoid;box-shadow:none} textarea{border:1px solid #999}
+    header.hero::after{display:none}
+  }
+  @media (max-width:560px){
+    .hero h1{font-size:25px} header.hero{padding:24px 20px} header.hero::after{font-size:40px}
+    table{font-size:13.5px} .card{padding:18px 16px} .part{padding:16px} .part .pl{width:42px;height:42px;font-size:20px}
+    .qm{float:none;display:inline-block;margin-left:6px}
+  }
+  :root{ --d:#c0367a; }
+  @media (prefers-color-scheme: dark){ :root{ --d:#ff7ab8; } }
+  .card.pd{--pc:var(--d)}
+  :root{--e:#2563eb}
+  @media (prefers-color-scheme: dark){:root{--e:#6aa8ff}}
+  .card.pe{--pc:var(--e)}
+  .part.part-e{--pc:var(--e)}
+  .part.part-d{--pc:var(--d)}
+  header.hero{background:linear-gradient(135deg,#9d174d 0%,#c0367a 45%,#5b4bdb 130%)}
+  header.hero::after{content:"while  True  break  !=  <="}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .two pre{margin:0}
+  .mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+  .mini{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--field)}
+  .mini b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--pc);color:#fff;font-size:13px}
+  .mini pre{margin:8px 0}
+  .mini label{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;font-weight:600}
+  .mini label input{flex:1;min-width:0;border:none;border-bottom:2px dashed color-mix(in srgb,var(--pc) 45%,transparent);background:var(--card);color:var(--ink);font:14px "JetBrains Mono",Consolas,monospace;padding:5px 8px;border-radius:6px 6px 0 0}
+
+
+  /* ---- clean overrides ---- */
+  :root{--shadow:none}
+  header.hero{background:var(--card)!important;color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--d);box-shadow:none}
+  header.hero::after{content:none!important;display:none}
+  .brand{color:var(--d);opacity:1}
+  .hero p,.hero .save-note{color:var(--muted);opacity:1}
+  .pill{background:var(--field);border:1px solid var(--line);color:var(--ink)}
+  .card{box-shadow:none}
+  .part{background:color-mix(in srgb,var(--pc) 8%,var(--card));color:var(--ink);border:1px solid color-mix(in srgb,var(--pc) 30%,var(--line));box-shadow:none}
+  .part p{color:var(--muted);opacity:1}
+  .part .pl{background:var(--pc);color:#fff}
+  .part code{background:color-mix(in srgb,var(--pc) 14%,var(--card));color:var(--ink)}
+  .bar i{background:var(--d)}
+  .grand{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+  .grand span span{color:var(--d)}
+  details.hint summary::before,details.check summary::before{content:none}
+  #toTop{width:auto;height:auto;padding:8px 14px;border-radius:999px;font-size:13px;box-shadow:none;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="brand">SparkMind Coding · Exam Challenge · Iteration Part D</div>
+  <h1>While Loops Challenge Lab</h1>
+  <p>Cambridge IGCSE Computer Science 0265 / 0478 · 2029 syllabus · 1.14 Iteration · Python 3.10</p>
+  <div class="meta">
+    <span class="pill">60 min · 5 challenges</span>
+    <span class="pill">Exam paper · 6 questions</span>
+    <span class="pill">Practice Zone · 7 challenges</span>
+    <span class="pill">40 + 40 marks + 21 practice points</span>
+  </div>
+  <p class="save-note">Write it out first, then run it. Your answers save automatically in this browser.</p>
+</header>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="navrow">
+    <a href="#start">Start</a>
+    <a href="#ref">Reference</a>
+    <a href="#part-d"><span class="dot" style="background:var(--d)"></span>Challenges</a>
+    <a href="#exam-paper"><span class="dot" style="background:var(--e)"></span>Exam paper</a>
+    <a href="#practice"><span class="dot" style="background:var(--p)"></span>Practice</a>
+    <a href="#review">Review</a>
+  </div>
+  <div class="progress"><div class="bar"><i id="progBar"></i></div><span id="progTxt">0 answers written</span></div>
+</nav>
+
+<section class="card pg" id="start">
+  <h2>Learning objectives</h2>
+  <ul>
+    <li>Explain the difference between a <strong>count-controlled</strong> (<code>for</code>) and a <strong>condition-controlled</strong> (<code>while</code>) loop, and choose the right one.</li>
+    <li>Rewrite a <code>for</code> loop as a <code>while</code> loop.</li>
+    <li>Predict how many times a <code>while</code> loop runs — including zero times and forever.</li>
+    <li>Trace a <code>while</code> loop that reads input.</li>
+    <li>Validate input with a <code>while</code> loop, and stop a <code>while True</code> loop with <code>break</code>.</li>
+  </ul>
+  <div class="rules">
+    <strong>Exam rules for today</strong>
+    <ul>
+      <li>You may use: variables, constants, operators, <code>input()</code>, <code>print()</code>, <code>if</code>/<code>elif</code>/<code>else</code>, <code>match-case</code>, <code>for</code>, <code>while</code> and <code>break</code>.</li>
+      <li>No lists or functions yet — lists are the next topic.</li>
+      <li>Four-space indents, double quotes, constants in ALL CAPITALS.</li>
+      <li>No <code>DECLARE</code>, <code>REPEAT</code>, <code>UNTIL</code>, <code>ENDWHILE</code> or arrows.</li>
+      <li>Never use a Python keyword such as <code>continue</code> as a variable name.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="card pg" id="ref">
+  <h2><code>for</code> or <code>while</code>? — reference</h2>
+  <p class="sub">The same job, two ways: print 1 to 5.</p>
+  <div class="two">
+<pre><code># Count-controlled
+for number in range(1, 6):
+    print(number)</code></pre>
+<pre><code># Condition-controlled
+number = 1
+while number &lt;= 5:
+    print(number)
+    number = number + 1</code></pre>
+  </div>
+  <div class="tw"><table>
+    <tr><th></th><th><code>for</code> with <code>range</code></th><th><code>while</code></th></tr>
+    <tr><th>Use it when…</th><td>you know <strong>how many times</strong> before the loop starts</td><td>you repeat <strong>until something changes</strong></td></tr>
+    <tr><th>Counter set up by</th><td><code>range</code></td><td><strong>you</strong>, before the loop</td></tr>
+    <tr><th>Counter moved by</th><td><code>range</code></td><td><strong>you</strong>, inside the loop</td></tr>
+    <tr><th>Stops when</th><td>the values run out</td><td>the condition becomes <code>False</code></td></tr>
+  </table></div>
+
+  <h3>The three loop constructs in the syllabus</h3>
+  <div class="tw"><table>
+    <tr><th>Construct</th><th>Type</th><th>Key fact</th></tr>
+    <tr><td><code>for counter in range(...):</code></td><td>Count-controlled</td><td>Runs a preset number of times. The stop value is not included.</td></tr>
+    <tr><td><code>while condition:</code></td><td>Pre-condition</td><td>Checks <strong>before</strong> each pass. If the condition is False at the start, the body runs <strong>zero</strong> times.</td></tr>
+    <tr><td><code>while True:</code> … <code>if</code> … <code>break</code></td><td>Post-condition</td><td>An <code>if</code> inside the loop decides when to stop. <code>break</code> leaves the loop at once.</td></tr>
+  </table></div>
+
+  <h3>Every <code>while</code> loop needs three things</h3>
+  <div class="tw"><table>
+    <tr><th>1 · Set</th><th>2 · Test</th><th>3 · Change</th></tr>
+    <tr><td>Give the variable a value <strong>before</strong> the loop</td><td>The condition on the <code>while</code> line</td><td>Update the variable <strong>inside</strong> the loop — or it never ends</td></tr>
+    <tr><td><code>passcode = int(input())</code></td><td><code>while passcode != 323:</code></td><td><code>passcode = int(input())</code></td></tr>
+  </table></div>
+  <p><strong>"Repeat until…"</strong> turns into <strong>"while not…"</strong>: <em>until the passcode is 323</em> → <code>while passcode != 323:</code></p>
+</section>
+
+<section class="card pg" id="timing">
+  <h2>Timing plan</h2>
+  <div class="tw"><table>
+    <tr><th>Time</th><th>Challenge</th><th>Marks</th></tr>
+    <tr><td>0–8 min</td><td>1 · From <code>for</code> to <code>while</code></td><td>6</td></tr>
+    <tr><td>8–16 min</td><td>2 · How many passes?</td><td>6</td></tr>
+    <tr><td>16–26 min</td><td>3 · Trace the passcode door</td><td>7</td></tr>
+    <tr><td>26–36 min</td><td>4 · Debug the ticket counter</td><td>7</td></tr>
+    <tr><td>36–57 min</td><td>5 · Integrated: ferry boarding</td><td>14</td></tr>
+    <tr><td>57–60 min</td><td>Final code review</td><td>—</td></tr>
+    <tr><th colspan="2">Total</th><th>40</th></tr>
+    <tr><td>Next session</td><td>Exam practice paper Q1–Q6 · about 50 minutes</td><td>40</td></tr>
+    <tr><td>Homework</td><td>Practice Zone P1–P7 · Bronze, Silver, Gold</td><td>21 pts</td></tr>
+  </table></div>
+</section>
+
+<div class="part part-d" id="part-d"><div class="pl">D</div><div><h2>Part D · Condition-controlled loops</h2><p>5 challenges · 60 minutes · 40 marks — <code>while</code>, <code>while True</code> and <code>break</code></p></div></div>
+
+<!-- C1 -->
+<section class="card pd">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">1</span><span>From <code>for</code> to <code>while</code></span></h2><p class="sub">0–8 minutes</p></div>
+    <span class="marks">6 marks</span>
+  </div>
+  <p>Rewrite each program with a <code>while</code> loop. The output must be exactly the same. Remember: set, test, change.</p>
+  <h3>1(a) <span class="qm">[2]</span></h3>
+<pre><code>for seat in range(1, 6):
+    print(seat)</code></pre>
+  <textarea class="short" placeholder="# while version"></textarea>
+  <h3>1(b) <span class="qm">[2]</span></h3>
+<pre><code>for step in range(0, 10, 2):
+    print(step)</code></pre>
+  <textarea class="short" placeholder="# while version"></textarea>
+  <h3>1(c) <span class="qm">[2]</span></h3>
+<pre><code>total = 0
+for count in range(1, 11):
+    total = total + count
+print(total)</code></pre>
+  <textarea class="short" placeholder="# while version — and what value is in count after your loop ends?"></textarea>
+  <details class="hint"><summary>Hint</summary>The <code>range</code> start becomes the value you set before the loop. The stop becomes the condition (<code>&lt;</code> the stop). The step becomes the change inside the loop.</details>
+</section>
+
+<!-- C2 -->
+<section class="card pd">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">2</span><span>How many passes?</span></h2><p class="sub">8–16 minutes · do not run the code</p></div>
+    <span class="marks">6 marks</span>
+  </div>
+  <p>For each program, write how many times the loop body runs and what is printed. If the loop never ends, write <code>infinite</code>.</p>
+  <div class="mini-grid">
+    <div class="mini"><b>i</b>
+<pre><code>x = 1
+while x &lt; 10:
+    x = x * 3
+print(x)</code></pre>
+      <label>Passes <input></label><label>Output <input></label></div>
+    <div class="mini"><b>ii</b>
+<pre><code>n = 10
+while n &lt; 5:
+    print("Hi")
+    n = n + 1
+print("done")</code></pre>
+      <label>Passes <input></label><label>Output <input></label></div>
+    <div class="mini"><b>iii</b>
+<pre><code>n = 0
+while n != 7:
+    n = n + 2
+print(n)</code></pre>
+      <label>Passes <input></label><label>Output <input></label></div>
+    <div class="mini"><b>iv</b>
+<pre><code>n = 20
+while n &gt; 0:
+    n = n // 2
+print(n)</code></pre>
+      <label>Passes <input></label><label>Output <input></label></div>
+    <div class="mini"><b>v</b>
+<pre><code>stars = ""
+while stars != "***":
+    stars = stars + "*"
+print(stars)</code></pre>
+      <label>Passes <input></label><label>Output <input></label></div>
+    <div class="mini"><b>vi</b>
+<pre><code>count = 5
+while count &gt;= 0:
+    count = count - 2
+print(count)</code></pre>
+      <label>Passes <input></label><label>Output <input></label></div>
+  </div>
+  <details class="hint"><summary>Hint</summary>Write the variable's value under each other, checking the condition <strong>before</strong> each pass. For (iii), does the value ever equal exactly 7?</details>
+</section>
+
+<!-- C3 -->
+<section class="card pd">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">3</span><span>Trace the passcode door</span></h2><p class="sub">16–26 minutes</p></div>
+    <span class="marks">7 marks</span>
+  </div>
+<pre><code>PASSCODE = 323
+attempts = 1
+code = int(input())
+while code != PASSCODE and attempts &lt; 3:
+    print("Invalid, input again")
+    code = int(input())
+    attempts = attempts + 1
+if code == PASSCODE:
+    print("Door open")
+else:
+    print("Locked out")</code></pre>
+  <h3>3(a) Inputs: <code>111</code>, then <code>323</code> <span class="qm">[3]</span></h3>
+  <p>One row each time the <code>while</code> condition is checked. Write the output in the last column.</p>
+  <div class="tw"><table>
+    <tr><th>code</th><th>attempts</th><th>Condition</th><th>Output</th></tr>
+    <tr><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td></tr>
+    <tr><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td></tr>
+    <tr><td class="blank"><input placeholder="(only if needed)"></td><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td></tr>
+  </table></div>
+  <h3>3(b) Inputs: <code>111</code>, <code>222</code>, <code>444</code> <span class="qm">[3]</span></h3>
+  <div class="tw"><table>
+    <tr><th>code</th><th>attempts</th><th>Condition</th><th>Output</th></tr>
+    <tr><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td></tr>
+    <tr><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td></tr>
+    <tr><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td></tr>
+    <tr><td class="blank"><input placeholder="(only if needed)"></td><td class="blank"><input></td><td class="blank"><input></td><td class="blank"><input></td></tr>
+  </table></div>
+  <h3>3(c) <span class="qm">[1]</span></h3>
+  <p>What would happen if <code>and attempts &lt; 3</code> were removed from the <code>while</code> line?</p>
+  <textarea class="short" placeholder="Explain"></textarea>
+  <details class="hint"><summary>Hint</summary>An <code>and</code> condition is True only when <strong>both</strong> sides are True. As soon as either side is False, the loop stops.</details>
+</section>
+
+<!-- C4 -->
+<section class="card pd">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">4</span><span>Debug the ticket counter</span></h2><p class="sub">26–36 minutes</p></div>
+    <span class="marks">7 marks</span>
+  </div>
+  <p>The program should:</p>
+  <ul>
+    <li>ask how many tickets an order has, only accepting <strong>1 to 10</strong> (print <code>Invalid</code> and ask again otherwise);</li>
+    <li>keep a running total of all tickets;</li>
+    <li>ask <code>Another order?</code> after each order, and stop when the answer is <code>no</code>;</li>
+    <li>print the total <strong>once</strong>, at the end.</li>
+  </ul>
+<pre><code>1   total = 0
+2   while True:
+3       tickets = int(input("Tickets (1-10): "))
+4       while tickets &lt; 1 and tickets &gt; 10:
+5           print("Invalid")
+6           tickets = int(input("Tickets (1-10): "))
+7       total = tickets
+8       continue = input("Another order? ")
+9       if continue = "no":
+10          break
+11      print("Total tickets: " + str(total))</code></pre>
+  <h3>4(a) Find the five errors <span class="qm">[5]</span></h3>
+  <div class="tw"><table>
+    <tr><th>#</th><th>Line</th><th>Error</th><th>Correction</th></tr>
+    <tr><td>1</td><td class="blank"><input></td><td><input></td><td><input></td></tr>
+    <tr><td>2</td><td class="blank"><input></td><td><input></td><td><input></td></tr>
+    <tr><td>3</td><td class="blank"><input></td><td><input></td><td><input></td></tr>
+    <tr><td>4</td><td class="blank"><input></td><td><input></td><td><input></td></tr>
+    <tr><td>5</td><td class="blank"><input></td><td><input></td><td><input></td></tr>
+  </table></div>
+  <textarea placeholder="# Corrected program"></textarea>
+  <h3>4(b) Test your corrected program <span class="qm">[2]</span></h3>
+  <p>Inputs in order: <code>3</code>, <code>yes</code>, <code>12</code>, <code>4</code>, <code>no</code>. Write every printed line (not the prompts).</p>
+  <textarea class="short" placeholder="Printed lines"></textarea>
+  <details class="hint"><summary>Hint</summary>Check: the validation condition (can a number be below 1 <em>and</em> above 10?), the running total, a keyword used as a name, <code>=</code> vs <code>==</code>, and the indent of the last line.</details>
+</section>
+
+<!-- C5 -->
+<section class="card pd">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">5</span><span>Integrated challenge: ferry boarding</span></h2><p class="sub">36–57 minutes · <code>while True</code>, validation, selection and counters</p></div>
+    <span class="marks">14 marks</span>
+  </div>
+  <p>The ferry desk lets passengers board one at a time. Write the complete program.</p>
+  <h3>Constants</h3>
+  <p><code>CAPACITY = 3</code> · <code>ADULT_FARE = 35</code> · <code>CHILD_FARE = 20</code> · <code>CHILD_AGE = 12</code></p>
+  <h3>Requirements</h3>
+  <ol>
+    <li>Use a <code>while True</code> loop. Each pass starts by asking <code>Another passenger? (yes/no): </code>. If the answer is <code>no</code>, leave the loop with <code>break</code>.</li>
+    <li>Ask for the passenger's <strong>age</strong>. Use a <code>while</code> loop so that any age below 0 or above 120 prints <code>Invalid age</code> and asks again.</li>
+    <li>Passengers under <code>CHILD_AGE</code> pay <code>CHILD_FARE</code>; everyone else pays <code>ADULT_FARE</code>. Keep a running total of fares.</li>
+    <li>Count the passengers. When the count reaches <code>CAPACITY</code>, print <code>Ferry full</code> and leave the loop.</li>
+    <li>After the loop, print two lines: <code>Passengers: 2</code> and <code>Fares: 55 baht</code> (with the real values).</li>
+  </ol>
+  <textarea style="min-height:360px" placeholder="# Ferry boarding"></textarea>
+  <h3>Test cases — printed lines only (not prompts)</h3>
+  <div class="tw"><table>
+    <tr><th>Inputs in order</th><th>Expected printed lines</th><th>Done</th></tr>
+    <tr><td><code>yes, 30, yes, 8, no</code></td><td><code>Passengers: 2</code> · <code>Fares: 55 baht</code></td><td><input type="checkbox"></td></tr>
+    <tr><td><code>yes, 150, 40, no</code></td><td><code>Invalid age</code> · <code>Passengers: 1</code> · <code>Fares: 35 baht</code></td><td><input type="checkbox"></td></tr>
+    <tr><td><code>no</code></td><td><code>Passengers: 0</code> · <code>Fares: 0 baht</code></td><td><input type="checkbox"></td></tr>
+    <tr><td><code>yes, 10, yes, 20, yes, 70</code></td><td><code>Ferry full</code> · <code>Passengers: 3</code> · <code>Fares: 90 baht</code></td><td><input type="checkbox"></td></tr>
+    <tr><td><code>yes, -1, 12, no</code></td><td class="blank"><input placeholder="you predict"></td><td><input type="checkbox"></td></tr>
+  </table></div>
+  <details class="hint"><summary>Hint</summary>Two loops: the outer <code>while True</code> handles passengers; an inner <code>while</code> handles one age. Set <code>passengers</code> and <code>total</code> to 0 before the outer loop. A <code>break</code> leaves only the loop it is in.</details>
+</section>
+
+<div class="part part-e" id="exam-paper"><div class="pl">E</div><div><h2>Exam practice paper · while loops</h2><p>6 real-life questions · 40 marks · about 50 minutes · answer in Python with meaningful names and correct indentation</p></div></div>
+
+<section class="card pe">
+  <div class="sec-head">
+    <div><h2>Instructions</h2><p class="sub">Work alone, on paper first. Then type and run each program to check it.</p></div>
+  </div>
+  <ul>
+    <li>Answer <strong>all</strong> questions using Python 3.10.</li>
+    <li>Use the variable names given in the question.</li>
+    <li>No lists yet — every question can be answered with variables, <code>while</code>, <code>if</code> and <code>break</code>.</li>
+    <li>Questions 1–3 are Bronze/Silver warm-ups; Questions 4–6 are full exam-style questions.</li>
+  </ul>
+</section>
+
+<!-- Q1 -->
+<section class="card pe">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">Q1</span><span>School bus passengers</span></h2><p class="sub"><span class="tier bronze">Bronze</span></p></div>
+    <span class="marks">5 marks</span>
+  </div>
+  <p>A school bus can carry a maximum of 40 students. Students enter the bus one at a time. The program starts with zero passengers, and each time a student enters, the passenger count increases by one.</p>
+  <p>Write a Python program that:</p>
+  <ol>
+    <li>initialises <code>passengers</code> to 0;</li>
+    <li>uses a <code>while</code> loop to continue while the number of passengers is less than 40;</li>
+    <li>increases the passenger count by one during each iteration;</li>
+    <li>displays the passenger count after each student enters;</li>
+    <li>displays <code>Bus is full</code> when the bus reaches its capacity.</li>
+  </ol>
+  <p>Expected final output:</p>
+<pre class="out"><code>...
+38
+39
+40
+Bus is full</code></pre>
+  <textarea placeholder="# School bus passengers"></textarea>
+</section>
+
+<!-- Q2 -->
+<section class="card pe">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">Q2</span><span>Water tank monitoring</span></h2><p class="sub"><span class="tier bronze">Bronze</span></p></div>
+    <span class="marks">6 marks</span>
+  </div>
+  <p>A school monitors the water level in a storage tank. The initial water level is 20 litres. The tank receives another 5 litres during each monitoring cycle. The monitoring system must continue <strong>until</strong> the water level reaches or exceeds 50 litres.</p>
+  <p>Write a Python program that:</p>
+  <ol>
+    <li>sets <code>water_level</code> to 20;</li>
+    <li>uses a <code>while</code> loop to check whether the water level is below 50;</li>
+    <li>adds 5 litres during each cycle;</li>
+    <li>displays the water level after each addition;</li>
+    <li>displays <code>Tank ready</code> after the loop finishes.</li>
+  </ol>
+  <textarea placeholder="# Water tank monitoring"></textarea>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>Question</th><th>Answer</th></tr>
+    <tr><td>a <span class="qm">[1]</span></td><td>How many iterations does the loop perform?</td><td class="blank"><input></td></tr>
+    <tr><td>b <span class="qm">[1]</span></td><td>What is the final water level?</td><td class="blank"><input></td></tr>
+  </table></div>
+</section>
+
+<!-- Q3 -->
+<section class="card pe">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">Q3</span><span>School library return system</span></h2><p class="sub"><span class="tier silver">Silver</span></p></div>
+    <span class="marks">6 marks</span>
+  </div>
+  <p>A library system checks how many days a student has borrowed a book. The student must return the book after 7 days. The variable <code>days</code> starts at 1.</p>
+  <p>Write a Python program that:</p>
+  <ol>
+    <li>uses a <code>while</code> loop to display the current borrowing day;</li>
+    <li>increases <code>days</code> by one after each iteration;</li>
+    <li>continues while <code>days</code> is less than or equal to 7;</li>
+    <li>displays <code>Return your book today</code> after the loop finishes.</li>
+  </ol>
+  <textarea placeholder="# Library return system"></textarea>
+  <p>Explain why the condition uses <code>days &lt;= 7</code> instead of <code>days &lt; 7</code>. <span class="qm">[2]</span></p>
+  <textarea class="short" placeholder="Explain"></textarea>
+</section>
+
+<!-- Q4 -->
+<section class="card pe">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">Q4</span><span>ATM PIN verification</span></h2><p class="sub"><span class="tier silver">Silver</span> · uses <code>input()</code></p></div>
+    <span class="marks">7 marks</span>
+  </div>
+  <p>An ATM requires a user to enter a four-digit PIN. The correct PIN is <code>2468</code>. The system must keep asking the user to enter a PIN until the correct PIN is entered.</p>
+  <p>Write a Python program that:</p>
+  <ol>
+    <li>stores the correct PIN in a variable called <code>correct_pin</code>;</li>
+    <li>uses a <code>while</code> loop to check whether the entered PIN is incorrect;</li>
+    <li>displays <code>Incorrect PIN. Try again.</code> when the PIN is wrong;</li>
+    <li>continues requesting a PIN until the correct PIN is entered;</li>
+    <li>displays <code>Access granted</code> when the correct PIN is entered.</li>
+  </ol>
+  <textarea placeholder="# ATM PIN verification"></textarea>
+  <p><strong>Trace question.</strong> A user enters <code>1234</code>, then <code>1111</code>, then <code>2468</code>. How many times is <code>Incorrect PIN. Try again.</code> displayed? <span class="qm">[1]</span> <input style="width:90px"></p>
+</section>
+
+<!-- Q5 -->
+<section class="card pe">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">Q5</span><span>Canteen ordering system</span></h2><p class="sub"><span class="tier gold">Gold</span> · <code>while True</code> and <code>break</code></p></div>
+    <span class="marks">8 marks</span>
+  </div>
+  <p>A school canteen lets students enter food items into an order. The program uses <code>while True</code> to keep accepting items. The student enters <code>no</code> when they have finished ordering.</p>
+  <p>Write a Python program that:</p>
+  <ol>
+    <li>sets <code>order</code> to an empty string <code>""</code> and <code>count</code> to 0;</li>
+    <li>uses a <code>while True</code> loop;</li>
+    <li>asks for a food item;</li>
+    <li>adds the item to <code>order</code>, with <code>", "</code> <strong>between</strong> items (not before the first one);</li>
+    <li>increases <code>count</code> by one;</li>
+    <li>asks whether the student wants to add another item;</li>
+    <li>ends the loop using <code>break</code> if the answer is <code>no</code>;</li>
+    <li>after the loop, displays the order and the total number of items.</li>
+  </ol>
+  <p>Example interaction:</p>
+<pre class="out"><code>Enter food item: Sandwich
+Add another item? yes
+Enter food item: Milk
+Add another item? yes
+Enter food item: Apple
+Add another item? no
+Your order: Sandwich, Milk, Apple
+Total items: 3</code></pre>
+  <textarea style="min-height:260px" placeholder="# Canteen ordering system"></textarea>
+  <p class="sub">Next topic: you will rewrite this program with a list and <code>append()</code>.</p>
+</section>
+
+<!-- Q6 -->
+<section class="card pe">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">Q6</span><span>Science laboratory temperature monitoring</span></h2><p class="sub"><span class="tier gold">Gold</span> · final exam-style question</p></div>
+    <span class="marks">8 marks</span>
+  </div>
+  <p>A school laboratory uses a monitoring system to check room temperature. The starting temperature is 35°C. The cooling system reduces the temperature by 2°C during each cycle. The system should continue operating while the temperature is above 25°C.</p>
+  <p>Write a Python program that:</p>
+  <ol>
+    <li>initialises <code>temperature</code> to 35;</li>
+    <li>uses a <code>while</code> loop with an appropriate condition;</li>
+    <li>reduces the temperature by 2°C during each cycle;</li>
+    <li>displays the temperature after each reduction;</li>
+    <li>displays <code>Target temperature reached</code> when the loop finishes.</li>
+  </ol>
+  <textarea placeholder="# Laboratory temperature monitoring"></textarea>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>Question</th><th>Answer</th></tr>
+    <tr><td>a <span class="qm">[1]</span></td><td>How many iterations are performed?</td><td class="blank"><input></td></tr>
+    <tr><td>b <span class="qm">[1]</span></td><td>What is the final temperature?</td><td class="blank"><input></td></tr>
+    <tr><td>c <span class="qm">[1]</span></td><td>What would happen if the update statement were removed?</td><td class="blank"><input></td></tr>
+  </table></div>
+</section>
+
+<div class="part part-p" id="practice"><div class="pl">P</div><div><h2>Practice Zone · while loops</h2><p>7 challenges · 21 practice points · homework or extra practice — <code>while</code>, validation, <code>break</code> and a little <code>match-case</code></p></div></div>
+
+<section class="card pp">
+  <div class="sec-head">
+    <div><h2>How the Practice Zone works</h2><p class="sub">Work up from Bronze to Gold. Write it on paper first, then type it, then run it.</p></div>
+  </div>
+  <div class="tiers">
+    <div><span class="tier bronze">Bronze · 2 pts</span><p>One loop. Set, test, change.</p></div>
+    <div><span class="tier silver">Silver · 3 pts</span><p>A loop that reads input, or counts until a target.</p></div>
+    <div><span class="tier gold">Gold · 4 pts</span><p>Loops with selection, operators or a menu.</p></div>
+  </div>
+  <p>Open <strong>Check your output</strong> only <em>after</em> you have run your code. Where a challenge uses <code>input()</code>, type the test inputs given and compare the printed lines.</p>
+</section>
+
+<!-- P1 -->
+<section class="card pp">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">P1</span><span>Rocket countdown</span></h2><p class="sub"><span class="tier bronze">Bronze</span></p></div>
+    <span class="marks">2 pts</span>
+  </div>
+  <p>Store <code>START = 10</code>. Use a <code>while</code> loop — not <code>for</code> — to print 10 down to 1, then <code>Lift off!</code> once.</p>
+  <textarea class="short" placeholder="# Rocket countdown&#10;START = 10"></textarea>
+  <details class="hint check"><summary>Check your output</summary>
+<pre class="out"><code>10
+9
+8
+7
+6
+5
+4
+3
+2
+1
+Lift off!</code></pre>
+  </details>
+  <details class="hint"><summary>Hint</summary>Copy <code>START</code> into a variable such as <code>seconds</code>. Loop while it is above 0, and take 1 off inside the loop.</details>
+</section>
+
+<!-- P2 -->
+<section class="card pp">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">P2</span><span><code>for</code> or <code>while</code>?</span></h2><p class="sub"><span class="tier bronze">Bronze</span> · no code — just decide</p></div>
+    <span class="marks">2 pts</span>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Task</th><th><code>for</code> or <code>while</code>?</th><th>Why?</th></tr>
+    <tr><td>a · Print the 12 months of the year</td><td class="blank"><input></td><td><input></td></tr>
+    <tr><td>b · Keep asking for a password until it is correct</td><td class="blank"><input></td><td><input></td></tr>
+    <tr><td>c · Add up the marks of 30 students</td><td class="blank"><input></td><td><input></td></tr>
+    <tr><td>d · Keep rolling a dice until you get a 6</td><td class="blank"><input></td><td><input></td></tr>
+  </table></div>
+  <details class="hint"><summary>Hint</summary>Ask: do I know the number of passes <strong>before</strong> the loop starts?</details>
+</section>
+
+<!-- P3 -->
+<section class="card pp">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">P3</span><span>How long to double?</span></h2><p class="sub"><span class="tier silver">Silver</span></p></div>
+    <span class="marks">3 pts</span>
+  </div>
+  <p>Last week you used a <code>for</code> loop to grow savings for a fixed number of years. Now let the loop decide. Store <code>START = 1000</code> and <code>TARGET = 2000</code>. Each year add <code>savings // 10</code>. Use a <code>while</code> loop to count the years until the savings reach <code>TARGET</code>, then print:</p>
+<pre class="out"><code>Years: ?
+Savings: ?</code></pre>
+  <textarea placeholder="# How long to double?&#10;START = 1000&#10;TARGET = 2000"></textarea>
+  <p><strong>Test:</strong> what does your program print for years if <code>TARGET = 1000</code>? <input placeholder="Years:" style="width:110px"> Why?</p>
+  <details class="hint check"><summary>Check your output</summary>
+<pre class="out"><code>Years: 8
+Savings: 2142</code></pre>
+  </details>
+  <details class="hint"><summary>Hint</summary>Loop <strong>while</strong> <code>savings &lt; TARGET</code>. Inside: grow the savings and add 1 to <code>years</code>. Print both after the loop.</details>
+</section>
+
+<!-- P4 -->
+<section class="card pp">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">P4</span><span>Guess the number</span></h2><p class="sub"><span class="tier silver">Silver</span> · uses <code>input()</code></p></div>
+    <span class="marks">3 pts</span>
+  </div>
+  <p>Store <code>SECRET = 37</code>. Keep asking <code>Guess: </code> until the guess is correct. After each wrong guess print <code>Too high</code> or <code>Too low</code>. At the end print <code>Correct in 4 guesses</code> (with the real number of guesses).</p>
+  <textarea placeholder="# Guess the number&#10;SECRET = 37"></textarea>
+  <p><strong>Test inputs:</strong> <code>50</code>, <code>25</code>, <code>40</code>, <code>37</code></p>
+  <details class="hint check"><summary>Check your output</summary>
+<pre class="out"><code>Too high
+Too low
+Too high
+Correct in 4 guesses</code></pre>
+  </details>
+  <details class="hint"><summary>Hint</summary>Ask for the first guess <strong>before</strong> the loop and set <code>guesses = 1</code>. Inside the loop: print the clue, ask again, add 1. What happens if the first guess is right?</details>
+</section>
+
+<!-- P5 -->
+<section class="card pp">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">P5</span><span>Fill the bag</span></h2><p class="sub"><span class="tier silver">Silver</span> · uses <code>input()</code></p></div>
+    <span class="marks">3 pts</span>
+  </div>
+  <p>A bag holds <code>LIMIT = 100</code> grams. Keep asking for the weight of the next item and add it to a running total. Stop as soon as the total goes <strong>over</strong> <code>LIMIT</code>. Then print how many items were entered and the total.</p>
+  <textarea placeholder="# Fill the bag&#10;LIMIT = 100"></textarea>
+  <div class="tw"><table>
+    <tr><th>Inputs</th><th>Expected printed lines</th><th>Done</th></tr>
+    <tr><td><code>40, 30, 50</code></td><td><code>Numbers entered: 3</code> · <code>Total: 120</code></td><td><input type="checkbox"></td></tr>
+    <tr><td><code>100, 1</code></td><td><code>Numbers entered: 2</code> · <code>Total: 101</code></td><td><input type="checkbox"></td></tr>
+    <tr><td><code>101</code></td><td class="blank"><input placeholder="you predict"></td><td><input type="checkbox"></td></tr>
+  </table></div>
+  <details class="hint"><summary>Hint</summary>"Stop when the total is over 100" turns into "keep going <strong>while</strong> the total is 100 or less": <code>while total &lt;= LIMIT:</code>. Here the <code>input</code> goes <em>inside</em> the loop — why does that still work?</details>
+</section>
+
+<!-- P6 -->
+<section class="card pp">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">P6</span><span>Digit machine</span></h2><p class="sub"><span class="tier gold">Gold</span> · <code>while</code> + <code>//</code> + <code>%</code></p></div>
+    <span class="marks">4 pts</span>
+  </div>
+  <p>In Part A you split a 4-digit number with one line per digit. A <code>while</code> loop can handle a number of <strong>any</strong> length. Start with <code>number = 4729</code>. Each pass, take the last digit with <code>% 10</code>, add it to a total, then remove it with <code>// 10</code>. Count the digits too.</p>
+<pre class="out"><code>Digit sum: ?
+Digits: ?</code></pre>
+  <textarea placeholder="# Digit machine&#10;number = 4729"></textarea>
+  <div class="tw"><table>
+    <tr><th><code>number</code></th><th>Expected</th><th>Done</th></tr>
+    <tr><td>4729</td><td><code>Digit sum: 22</code> · <code>Digits: 4</code></td><td><input type="checkbox"></td></tr>
+    <tr><td>3150</td><td><code>Digit sum: 9</code> · <code>Digits: 4</code></td><td><input type="checkbox"></td></tr>
+    <tr><td>7</td><td class="blank"><input placeholder="you predict"></td><td><input type="checkbox"></td></tr>
+  </table></div>
+  <details class="hint"><summary>Hint</summary>Loop <code>while number &gt; 0:</code>. When the last digit has been removed, <code>number // 10</code> gives 0 and the loop stops.</details>
+</section>
+
+<!-- P7 -->
+<section class="card pp">
+  <div class="sec-head">
+    <div><h2 class="ch"><span class="cnum">P7</span><span>Bank menu</span></h2><p class="sub"><span class="tier gold">Gold</span> · <code>while True</code> + <code>match-case</code> + <code>break</code></p></div>
+    <span class="marks">4 pts</span>
+  </div>
+  <p>Start with <code>balance = 100</code>. Show the menu <code>1 Deposit  2 Withdraw  3 Balance  4 Quit: </code> again and again until the user chooses 4.</p>
+  <ul>
+    <li><code>"1"</code> — ask for an amount, add it, print <code>Balance: 150</code></li>
+    <li><code>"2"</code> — ask for an amount; if it is more than the balance print <code>Not enough money</code>, otherwise take it off and print the balance</li>
+    <li><code>"3"</code> — print the balance</li>
+    <li><code>"4"</code> — print <code>Goodbye</code> and leave the loop</li>
+    <li>anything else — <code>Invalid option</code></li>
+  </ul>
+  <textarea style="min-height:280px" placeholder="# Bank menu&#10;balance = 100"></textarea>
+  <p><strong>Test inputs:</strong> <code>1, 50, 2, 200, 2, 30, 3, 4</code></p>
+  <details class="hint check"><summary>Check your output</summary>
+<pre class="out"><code>Balance: 150
+Not enough money
+Balance: 120
+Balance: 120
+Goodbye</code></pre>
+  </details>
+  <details class="hint"><summary>Hint</summary>Put the <code>match</code> inside <code>while True</code>. A <code>break</code> inside <code>case "4":</code> still leaves the <code>while</code> loop. Use string cases: <code>input()</code> gives text.</details>
+</section>
+
+<!-- REVIEW -->
+<section class="card pg" id="review">
+  <div class="sec-head">
+    <div><h2>Final code review</h2><p class="sub">57–60 minutes · tick each one you have checked</p></div>
+  </div>
+  <ul class="check">
+    <li><label><input type="checkbox">I used <code>for</code> when the number of passes was known, and <code>while</code> when the loop stops because something changes.</label></li>
+    <li><label><input type="checkbox">Every <code>while</code> variable has a value <strong>before</strong> the <code>while</code> line.</label></li>
+    <li><label><input type="checkbox">Something <strong>inside</strong> every loop changes the condition, so it can end.</label></li>
+    <li><label><input type="checkbox">"Until…" became "while not…": I checked the condition is the right way round.</label></li>
+    <li><label><input type="checkbox">Validation conditions use <code>or</code> (below the minimum <strong>or</strong> above the maximum).</label></li>
+    <li><label><input type="checkbox">Each <code>while True</code> loop has an <code>if</code> with a <code>break</code> that can actually be reached.</label></li>
+    <li><label><input type="checkbox">I did not use <code>continue</code> or any other keyword as a variable name.</label></li>
+    <li><label><input type="checkbox">Final results are printed once, at the left edge, after the loop.</label></li>
+    <li><label><input type="checkbox">Exam paper: I answered every part, including the trace and explain questions.</label></li>
+    <li><label><input type="checkbox">Practice: I ran every program with the test inputs before opening a hint.</label></li>
+  </ul>
+  <h3>Self-score</h3>
+  <div class="tw"><table class="score">
+    <tr><th>Part D</th><th>1 /6</th><th>2 /6</th><th>3 /7</th><th>4 /7</th><th>5 /14</th><th>Total /40</th></tr>
+    <tr><td></td><td><input type="number" min="0" max="6" data-g="d"></td><td><input type="number" min="0" max="6" data-g="d"></td><td><input type="number" min="0" max="7" data-g="d"></td><td><input type="number" min="0" max="7" data-g="d"></td><td><input type="number" min="0" max="14" data-g="d"></td><td><strong id="sum-d">0</strong></td></tr>
+    <tr><th>Exam paper</th><th>Q1 /5</th><th>Q2 /6</th><th>Q3 /6</th><th>Q4 /7</th><th>Q5 /8</th><th>Total /40</th></tr>
+    <tr><td></td><td><input type="number" min="0" max="5" data-g="e"></td><td><input type="number" min="0" max="6" data-g="e"></td><td><input type="number" min="0" max="6" data-g="e"></td><td><input type="number" min="0" max="7" data-g="e"></td><td><input type="number" min="0" max="8" data-g="e"></td><td><strong id="sum-e">0</strong></td></tr>
+    <tr><th></th><th>Q6 /8</th><th colspan="5"></th></tr>
+    <tr><td></td><td><input type="number" min="0" max="8" data-g="e"></td><td colspan="5"></td></tr>
+    <tr><th>Practice</th><th>P1 /2</th><th>P2 /2</th><th>P3 /3</th><th>P4 /3</th><th>P5 /3</th><th>Total /21</th></tr>
+    <tr><td></td><td><input type="number" min="0" max="2" data-g="p"></td><td><input type="number" min="0" max="2" data-g="p"></td><td><input type="number" min="0" max="3" data-g="p"></td><td><input type="number" min="0" max="3" data-g="p"></td><td><input type="number" min="0" max="3" data-g="p"></td><td><strong id="sum-p">0</strong></td></tr>
+    <tr><th></th><th>P6 /4</th><th>P7 /4</th><th colspan="4"></th></tr>
+    <tr><td></td><td><input type="number" min="0" max="4" data-g="p"></td><td><input type="number" min="0" max="4" data-g="p"></td><td colspan="4"></td></tr>
+  </table></div>
+  <div class="grand"><span>Grand total</span><span><span id="sum-all">0</span> / 101</span></div>
+  <div class="actions noprint">
+    <button type="button" onclick="window.print()">Print / save as PDF</button>
+    <button type="button" class="ghost" id="clearAll">Clear my answers</button>
+  </div>
+</section>
+
+</div>
+<button type="button" id="toTop" aria-label="Back to top">Top</button>
+<script>
+(function () {
+  var KEY = "sparkmind-while-loops-v2";
+
+  /* ---- Python syntax colouring ---- */
+  var KW = "and|or|not|if|elif|else|for|in|while|match|case|break|def|return|import|from|as|is|pass";
+  var FN = "print|input|int|float|str|range|len|round";
+  var re = new RegExp("(#[^\\n]*)|(\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*')|\\b(" + KW + ")\\b|\\b(" + FN + ")\\b|\\b(True|False|None)\\b|\\b(\\d+(?:\\.\\d+)?)\\b", "g");
+  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  document.querySelectorAll("pre:not(.out) > code").forEach(function (code) {
+    var src = code.textContent, out = "", last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : m[4] ? "f" : m[5] ? "b" : "n";
+      out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      last = re.lastIndex;
+    }
+    code.innerHTML = out + esc(src.slice(last));
+  });
+
+  /* ---- self-score ---- */
+  var groups = [];
+  document.querySelectorAll(".score input[data-g]").forEach(function (i) {
+    if (groups.indexOf(i.dataset.g) === -1) { groups.push(i.dataset.g); }
+  });
+  function sumScores() {
+    var grand = 0;
+    groups.forEach(function (g) {
+      var total = 0;
+      document.querySelectorAll('.score input[data-g="' + g + '"]').forEach(function (i) {
+        var v = parseInt(i.value, 10);
+        if (!isNaN(v)) { total += Math.max(0, Math.min(v, parseInt(i.max, 10))); }
+      });
+      var el = document.getElementById("sum-" + g);
+      if (el) { el.textContent = total; }
+      grand += total;
+    });
+    var gEl = document.getElementById("sum-all");
+    if (gEl) { gEl.textContent = grand; }
+  }
+
+  /* ---- auto-save answers in this browser ---- */
+  var fields = Array.prototype.slice.call(document.querySelectorAll(".wrap input, .wrap textarea"));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  fields.forEach(function (f, i) {
+    if (saved[i] !== undefined) {
+      if (f.type === "checkbox") { f.checked = !!saved[i]; } else { f.value = saved[i]; }
+    }
+  });
+  function save() {
+    var data = {};
+    fields.forEach(function (f, i) {
+      if (f.type === "checkbox") { if (f.checked) { data[i] = true; } }
+      else if (f.value !== "") { data[i] = f.value; }
+    });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  /* ---- progress ---- */
+  var answerFields = fields.filter(function (f) { return f.type !== "checkbox" && f.type !== "number"; });
+  function progress() {
+    var done = answerFields.filter(function (f) { return f.value.trim() !== ""; }).length;
+    var pct = answerFields.length ? Math.round(done * 100 / answerFields.length) : 0;
+    var bar = document.getElementById("progBar"), txt = document.getElementById("progTxt");
+    if (bar) { bar.style.width = pct + "%"; }
+    if (txt) { txt.textContent = done + " of " + answerFields.length + " answers written · " + pct + "%"; }
+  }
+
+  document.addEventListener("input", function (e) {
+    if (e.target.closest && e.target.closest(".score")) { sumScores(); }
+    save(); progress();
+  });
+  document.addEventListener("change", function () { save(); progress(); });
+
+  /* ---- Tab inserts four spaces in code boxes ---- */
+  document.querySelectorAll("textarea").forEach(function (t) {
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "Tab" && !e.shiftKey) {
+        e.preventDefault();
+        var s = t.selectionStart, en = t.selectionEnd;
+        t.value = t.value.slice(0, s) + "    " + t.value.slice(en);
+        t.selectionStart = t.selectionEnd = s + 4;
+        save(); progress();
+      }
+    });
+  });
+
+  /* ---- clear answers ---- */
+  var clearBtn = document.getElementById("clearAll");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      if (clearBtn.dataset.armed !== "1") {
+        clearBtn.dataset.armed = "1";
+        clearBtn.textContent = "Click again to delete all answers";
+        setTimeout(function () { clearBtn.dataset.armed = ""; clearBtn.textContent = "Clear my answers"; }, 4000);
+        return;
+      }
+      fields.forEach(function (f) { if (f.type === "checkbox") { f.checked = false; } else { f.value = ""; } });
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      clearBtn.dataset.armed = ""; clearBtn.textContent = "Clear my answers";
+      sumScores(); progress();
+    });
+  }
+
+  /* ---- nav highlight + back to top ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".navrow a"));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  var toTop = document.getElementById("toTop");
+  function onScroll() {
+    var y = window.scrollY + 120, idx = 0;
+    targets.forEach(function (t, i) { if (t && t.offsetTop <= y) { idx = i; } });
+    links.forEach(function (a, i) { a.classList.toggle("active", i === idx); });
+    if (toTop) { toTop.classList.toggle("show", window.scrollY > 900); }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  if (toTop) { toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); }); }
+
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll("details.hint").forEach(function (d) { d.open = false; });
+  });
+
+  sumScores(); progress(); onScroll();
+})();
+</script>
+</body>
+</html>
