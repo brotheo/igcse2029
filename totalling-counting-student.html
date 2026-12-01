@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Totalling and Counting Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exam-ready classroom workbook — clear, friendly, encouraging.
+   IDEA: a tally counter on a ferry quay — every pass of the loop clicks the total up.
+   PICTURE: a live running-total strip at the top that steps through total = total + number.
+   COLOUR and TYPE: deep sea blue header, white paper, one coral accent, green for correct; IBM Plex Sans + JetBrains Mono.
+   LAYOUT: one readable column of challenge cards, sticky section links, checks and a Python runner inside each card. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#0c1620);--paper:light-dark(#ffffff,#12202c);--ink:light-dark(#14212b,#e6eef4);--mute:light-dark(#566673,#9fb0bd);--line:light-dark(#d9e2e9,#253645);--sea:light-dark(#0f4c6e,#0b3550);--sea2:light-dark(#e3eff6,#163447);--acc:light-dark(#d0532d,#ff8a63);--ok:light-dark(#1d7a4f,#5fd39b);--okbg:light-dark(#e6f5ec,#123526);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fdecea,#3a1715);--code:light-dark(#f2f5f8,#0a131b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:28px}h3{font-size:19px}
+code,pre,textarea.code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14.5px}
+code{overflow-wrap:anywhere;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;line-height:1.5}
+pre code{background:none;padding:0}
+.top{background:var(--sea);color:#fff;padding:clamp(28px,4vw,56px) max(5vw,16px) 28px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;max-width:1180px;margin:0 auto}
+.top p{color:#cfe2ee;margin:.3em 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{background:rgba(255,255,255,.12);border-radius:20px;padding:4px 12px;font-size:14px}
+.tally{background:#0a2f45;border-radius:14px;padding:18px;color:#e9f3f9}
+.tally .row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tally .cell{flex:1 1 44px;text-align:center;border-radius:8px;padding:8px 4px;background:rgba(255,255,255,.08);font-family:"JetBrains Mono",monospace;transition:background .3s}
+.tally .cell.on{background:#e0603a;color:#fff}
+.tally .big{font:700 clamp(40px,6vw,64px)/1 "JetBrains Mono",monospace}
+.tally small{color:#9fc2d6}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);overflow-x:auto;align-items:center}
+nav a{flex:none;text-decoration:none;color:inherit;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--sea2)}
+nav .prog{margin-left:auto;flex:none;font-size:14px;color:var(--mute);padding-left:12px}
+main{max-width:980px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+section{margin-top:44px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);margin:18px 0}
+.head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.num{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:10px;background:var(--sea);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.head .t{flex:1}.head .t p{margin:0;color:var(--mute);font-size:14px}
+.mk{flex:none;font-weight:700;color:var(--acc);white-space:nowrap}
+.lvl{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--sea2);margin-left:6px}
+.part{display:flex;gap:14px;align-items:center;background:var(--sea2);border-radius:12px;padding:16px 18px}
+.part b{font-size:34px;line-height:1}
+.part p{margin:2px 0 0;color:var(--mute)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--sea2);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+textarea,input[type=text],input[type=number]{width:100%;font:16px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px}
+textarea{resize:vertical;min-height:52px}
+textarea.code{min-height:200px;line-height:1.5;background:var(--code);font-size:15px;tab-size:4;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+textarea.big{min-height:340px}
+textarea:focus,input:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input.right,textarea.right{border-color:var(--ok);background:var(--okbg)}
+input.wrong,textarea.wrong{border-color:var(--bad);background:var(--badbg)}
+details{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--paper)}
+summary{cursor:pointer;padding:10px 14px;font-weight:600;min-height:44px;display:flex;align-items:center}
+details>div{padding:0 14px 12px}
+details.check summary{color:var(--ok)}
+.hints{display:flex;flex-wrap:wrap;gap:0 10px}.hints details{flex:1 1 260px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.rules div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+.rules b{display:block;color:var(--acc);font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.map div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-size:14.5px}
+.map div b{display:block;font-size:13px;color:var(--mute)}
+.map .done{border-color:var(--ok)}.map .done b{color:var(--ok)}
+.map .next{border:2px solid var(--acc)}.map .next b{color:var(--acc)}
+.out{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--mute)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0 18px}
+.pair pre{margin:0}.pair .no pre{border-color:var(--bad)}.pair .yes pre{border-color:var(--ok)}
+.pair p{margin:0 0 4px;font-size:14px;font-weight:600}.pair .no p{color:var(--bad)}.pair .yes p{color:var(--ok)}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.words div{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--paper)}
+.words b{display:block}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.go{background:var(--sea);border-color:var(--sea);color:#fff}
+button.warn{border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.6;cursor:wait}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bar input{flex:1 1 220px;width:auto}
+.fb{margin:8px 0;font-size:15px}
+.fb .sum{font-weight:700}
+.fb ul{margin:6px 0;padding-left:20px}
+.res{margin:8px 0;display:grid;gap:8px}
+.res .t{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.res .t.pass{border-color:var(--ok);background:var(--okbg)}
+.res .t.fail{border-color:var(--bad);background:var(--badbg)}
+.res pre{margin:6px 0;background:var(--paper)}
+.res .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.res small{font-weight:600}
+.status{font-size:14px;color:var(--mute)}
+ul.tick{list-style:none;padding:0}ul.tick li{margin:6px 0}ul.tick label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ul.tick input,.mcq input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--sea)}
+.mcq label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.mcq label.right{border-color:var(--ok);background:var(--okbg)}.mcq label.wrong{border-color:var(--bad);background:var(--badbg)}
+.conf{display:flex;flex-wrap:wrap;gap:8px}
+.conf label{border:1.5px solid var(--line);border-radius:22px;padding:8px 14px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.conf input{accent-color:var(--sea)}
+.score td input{max-width:80px}
+.tot{font-weight:700;font-size:18px}
+@media(max-width:700px){.top .wrap{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.tally .cell{transition:none}}
+@media print{nav,button,.bar,.res{display:none}.top{background:#fff;color:#000}.tally{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <div>
+   <h1>Totalling and Counting Challenge Lab</h1>
+   <p>Cambridge IGCSE Computer Science 0265 / 0478 · 2029 syllabus · Lesson 8 · Python 3.10</p>
+   <p>Review topics 1–7, then learn to add up and count with loops — the last step before lists.</p>
+   <div class="meta"><span>60 min</span><span>Review + 10 challenges</span><span>Exit ticket</span><span>Practice Zone · 7 challenges</span></div>
+   <p style="margin-top:14px">Write it first, then press <b>Check</b> or <b>Run tests</b>. Your answers save automatically in this browser.</p>
+  </div>
+  <div class="tally" aria-label="Running total animation">
+   <small>total = total + number · count = count + 1</small>
+   <div class="row" id="cells"></div>
+   <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+    <div><small>total</small><div class="big" id="tv">0</div></div>
+    <div style="text-align:right"><small>count</small><div class="big" id="cv">0</div></div>
+   </div>
+   <small id="tl">Start: total = 0, count = 0</small>
+  </div>
+ </div>
+</header>
+
+<nav><div class="scroll">
+ <a href="#start">Start</a><a href="#review">Review</a><a href="#learn">Learn</a><a href="#mistakes">Mistakes</a><a href="#challenges">Challenges</a><a href="#exit">Exit ticket</a><a href="#practice">Practice</a><a href="#final">Score</a>
+ <span class="prog" id="prog">0 answers written</span>
+</div></nav>
+
+<main>
+
+<section id="start">
+ <div class="card">
+  <h2>Today you will be able to…</h2>
+  <ul>
+   <li>explain the difference between a <b>total</b> (adds the value) and a <b>count</b> (adds 1);</li>
+   <li>set a total and a counter to 0 in the right place — before the loop;</li>
+   <li>count only the values that match a condition;</li>
+   <li>work out an average, and find the highest and lowest value;</li>
+   <li>total input that ends with a rogue value, using a <code>while</code> loop;</li>
+   <li>trace totalling programs and fix their common errors.</li>
+  </ul>
+  <h3>Before you start — how confident are you with totals and counts?</h3>
+  <div class="conf" role="radiogroup" aria-label="Confidence before">
+   <label><input type="radio" name="cb" value="1" data-k="confb"> Not yet</label>
+   <label><input type="radio" name="cb" value="2" data-k="confb"> Getting there</label>
+   <label><input type="radio" name="cb" value="3" data-k="confb"> Confident</label>
+  </div>
+  <h3 style="margin-top:20px">Exam rules for today</h3>
+  <ul>
+   <li>You may use variables, constants, operators, <code>input()</code>, <code>print()</code>, <code>if/elif/else</code>, <code>match-case</code>, <code>for</code>, <code>while</code> and <code>break</code>. No lists or functions yet.</li>
+   <li>Four-space indents, double quotes. Constants in ALL CAPITALS (<code>STUDENTS = 5</code>); variables in lower case (<code>total</code>, <code>count</code>).</li>
+   <li>Put prompts inside <code>input("…")</code>. The tests only check what you <code>print</code>.</li>
+  </ul>
+  <h3>How the checking works</h3>
+  <div class="rules">
+   <div><b>Check</b>Short answers and trace tables are marked straight away. A wrong answer gets a tip, not the answer.</div>
+   <div><b>Run tests</b>Code challenges run real Python in this page with the test inputs, and compare your output line by line.</div>
+   <div><b>Hints</b>Hint 1 is a nudge. Hint 2 gives more. Try for two minutes before opening one.</div>
+  </div>
+  <h3>Timing plan</h3>
+  <div class="scroll"><table>
+   <tr><th>Time</th><th>Activity</th><th>Marks</th></tr>
+   <tr><td>0–10 min</td><td>Review of topics 1–7</td><td class="n">12</td></tr>
+   <tr><td>10–17 min</td><td>Learn: key words, worked examples, common mistakes</td><td class="n">—</td></tr>
+   <tr><td>17–24 min</td><td>Challenges 1–3 · Bronze</td><td class="n">8</td></tr>
+   <tr><td>24–40 min</td><td>Challenges 4–7 · Silver</td><td class="n">15</td></tr>
+   <tr><td>40–55 min</td><td>Challenges 8–10 · Gold (finish 10 at home if needed)</td><td class="n">17</td></tr>
+   <tr><td>55–60 min</td><td>Exit ticket and score</td><td class="n">4</td></tr>
+   <tr><td>Homework</td><td>Practice Zone P1–P7</td><td class="n">21 pts</td></tr>
+  </table></div>
+ </div>
+</section>
+
+<section id="review">
+ <div class="part"><b>R</b><div><h2 style="margin:0">Review · What you have learnt so far</h2><p>0–10 minutes · 12 marks · do not run the code</p></div></div>
+ <div class="map">
+  <div class="done"><b>1 ✓</b>Variables, constants, data types, casting</div>
+  <div class="done"><b>2 ✓</b>Input, output and sequence</div>
+  <div class="done"><b>3 ✓</b>Selection: if, elif, else, nested</div>
+  <div class="done"><b>4 ✓</b>Selection: match-case</div>
+  <div class="done"><b>5 ✓</b>Arithmetic, relational, logical operators</div>
+  <div class="done"><b>6 ✓</b>Count-controlled loops: for and range</div>
+  <div class="done"><b>7 ✓</b>Condition loops: while, while True, break</div>
+  <div class="next"><b>8 · Today</b>Totalling and counting</div>
+  <div><b>9</b>Arrays / lists</div><div><b>10</b>Searching</div><div><b>11</b>Sorting</div><div><b>12</b>Procedures and functions</div>
+ </div>
+ <div class="card">
+  <div class="head"><div class="num">R</div><div class="t"><h3>Quick-fire review</h3><p>One mark each. Write exactly what is printed, or the answer asked for.</p></div><div class="mk">12 marks</div></div>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>#</th><th>Topic</th><th>Question</th><th>Your answer</th></tr></thead>
+   <tbody>
+   <tr><td>1</td><td>Operators</td><td><code>print(7 + 2 * 3 ** 2)</code></td><td><input type="text" data-k="r1" data-q="Q1"></td></tr>
+   <tr><td>2</td><td>Operators</td><td><code>print(29 // 6)</code></td><td><input type="text" data-k="r2" data-q="Q2"></td></tr>
+   <tr><td>3</td><td>Operators</td><td><code>print(29 % 6)</code></td><td><input type="text" data-k="r3" data-q="Q3"></td></tr>
+   <tr><td>4</td><td>Casting</td><td><code>print(int("12") + 3)</code></td><td><input type="text" data-k="r4" data-q="Q4"></td></tr>
+   <tr><td>5</td><td>Data types</td><td><code>print("12" + "3")</code></td><td><input type="text" data-k="r5" data-q="Q5"></td></tr>
+   <tr><td>6</td><td>Logic</td><td><code>age = 14</code>, <code>member = True</code><br><code>print(age &gt;= 16 or member and age &gt; 12)</code></td><td><input type="text" data-k="r6" data-q="Q6"></td></tr>
+   <tr><td>7</td><td>if / elif</td><td><pre><code>score = 75
+if score &gt;= 50:
+    print("Pass")
+elif score &gt;= 70:
+    print("Good")
+else:
+    print("Fail")</code></pre></td><td><input type="text" data-k="r7" data-q="Q7"></td></tr>
+   <tr><td>8</td><td>match-case</td><td><pre><code>level = "B"
+match level:
+    case "A" | "B":
+        print("Junior")
+    case "C":
+        print("Senior")
+    case _:
+        print("Unknown")</code></pre></td><td><input type="text" data-k="r8" data-q="Q8"></td></tr>
+   <tr><td>9</td><td>for / range</td><td>Write every value visited by <code>range(2, 12, 3)</code></td><td><input type="text" data-k="r9" data-q="Q9"></td></tr>
+   <tr><td>10</td><td>while</td><td>How many times is <code>Hi</code> printed?<pre><code>n = 1
+while n &lt; 20:
+    print("Hi")
+    n = n * 2</code></pre></td><td><input type="text" data-k="r10" data-q="Q10"></td></tr>
+   <tr><td>11</td><td>for or while?</td><td>"Keep asking for an age until it is between 0 and 120." Which loop, and why?</td><td><input type="text" data-k="r11" data-q="Q11"></td></tr>
+   <tr><td>12</td><td>Validation</td><td>Write the <code>while</code> line that asks again when <code>mark</code> is below 0 or above 100.</td><td><input type="text" data-k="r12" data-q="Q12"></td></tr>
+   </tbody>
+  </table></div>
+  <div class="bar"><button class="go chk" type="button" data-score="sR">Check my answers</button></div>
+  <div class="fb" aria-live="polite"></div>
+ </div>
+</section>
+
+<section id="learn">
+ <div class="part"><b>F</b><div><h2 style="margin:0">Learn · Totalling and counting</h2><p>10–17 minutes · read each example and predict the output before you look</p></div></div>
+
+ <div class="card">
+  <h3>Key words</h3>
+  <div class="words">
+   <div><b>Total (accumulator)</b>A variable that keeps a running total. Grows by the value each pass.</div>
+   <div><b>Count (counter)</b>A variable that records how many times something happens. Grows by 1.</div>
+   <div><b>Initialise</b>Give a variable its first value — for totals and counts, 0, before the loop.</div>
+   <div><b>Pass (iteration)</b>One run of the indented lines in a loop.</div>
+   <div><b>Rogue value</b>A special input, such as 0, that means "stop". It is never added or counted.</div>
+   <div><b>Average (mean)</b>total / count, worked out once, after the loop.</div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Total or count?</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th></th><th>Total</th><th>Count</th></tr></thead>
+   <tbody>
+   <tr><td>Answers</td><td>"How much altogether?"</td><td>"How many times?"</td></tr>
+   <tr><td>Before the loop</td><td><code>total = 0</code></td><td><code>count = 0</code></td></tr>
+   <tr><td>Inside the loop</td><td><code>total = total + value</code></td><td><code>count = count + 1</code></td></tr>
+   <tr><td>Only some values?</td><td>put the update inside an <code>if</code></td><td>put the update inside an <code>if</code></td></tr>
+   </tbody>
+  </table></div>
+  <div class="rules">
+   <div><b>1 · Set</b>Total and count start at 0 <i>before</i> the loop.</div>
+   <div><b>2 · Update</b>Add to them <i>inside</i> the loop.</div>
+   <div><b>3 · Print</b>Print once, at the left edge, <i>after</i> the loop.</div>
+   <div><b>4 · Average</b><code>total / count</code> after the loop — check <code>count &gt; 0</code> if it could be 0.</div>
+  </div>
+ </div>
+
+ <div class="grid2">
+  <div class="card">
+   <h3>Example 1 · Totalling</h3>
+<pre><code># Add the numbers 1 to 5
+total = 0
+for number in range(1, 6):
+    total = total + number
+print(total)</code></pre>
+   <details><summary>Predict, then open: output and trace</summary><div>
+   <p class="out">Output: 15</p>
+   <div class="scroll"><table><tr><th>number</th><th>total</th></tr><tr><td>—</td><td class="n">0</td></tr><tr><td>1</td><td class="n">1</td></tr><tr><td>2</td><td class="n">3</td></tr><tr><td>3</td><td class="n">6</td></tr><tr><td>4</td><td class="n">10</td></tr><tr><td>5</td><td class="n">15</td></tr></table></div></div></details>
+  </div>
+  <div class="card">
+   <h3>Example 2 · Counting</h3>
+<pre><code># How many even numbers from 1 to 10?
+count = 0
+for number in range(1, 11):
+    if number % 2 == 0:
+        count = count + 1
+print(count)</code></pre>
+   <details><summary>Predict, then open</summary><div><p class="out">Output: 5</p><p>The counter only goes up when the condition is True, so <code>count = count + 1</code> is indented <b>inside</b> the <code>if</code>.</p></div></details>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Example 3 · Total, count and average together</h3>
+<pre><code># Average of five marks
+STUDENTS = 5
+total = 0
+count = 0
+for student in range(STUDENTS):
+    mark = int(input("Mark: "))
+    total = total + mark
+    count = count + 1
+average = total / count
+print("Total:", total)
+print("Count:", count)
+print("Average:", average)</code></pre>
+  <details><summary>Inputs 2, 4, 1, 5, 3 — predict, then open</summary><div><p class="out">Total: 15 · Count: 5 · Average: 3.0</p><p><code>/</code> always gives a float, so the average is <code>3.0</code>, not <code>3</code>.</p></div></details>
+ </div>
+
+ <div class="card">
+  <h3>Example 4 · Highest and lowest</h3>
+<pre><code># Highest and lowest of five marks (0 to 100)
+highest = -1
+lowest = 101
+for student in range(5):
+    mark = int(input("Mark: "))
+    if mark &gt; highest:
+        highest = mark
+    if mark &lt; lowest:
+        lowest = mark
+print("Highest:", highest)
+print("Lowest:", lowest)</code></pre>
+  <details><summary>Inputs 62, 85, 47, 90, 71 — predict, then open</summary><div><p class="out">Highest: 90 · Lowest: 47</p><p>Start <code>highest</code> <b>below</b> any possible mark and <code>lowest</code> <b>above</b> any possible mark, so the first mark replaces both. Another safe way: read the first value before the loop and set both to it.</p></div></details>
+ </div>
+
+ <div class="card">
+  <h3>Example 5 · A while loop with a rogue value</h3>
+<pre><code># Add numbers until 0 is entered
+total = 0
+count = 0
+number = int(input("Number (0 to stop): "))
+while number != 0:
+    total = total + number
+    count = count + 1
+    number = int(input("Number (0 to stop): "))
+print("Count:", count)
+print("Total:", total)</code></pre>
+  <details><summary>Inputs 12, 8, 5, 0 — predict, then open</summary><div><p class="out">Count: 3 · Total: 25</p><p>The 0 only means "stop" — it is never added or counted, because the next number is read at the <b>end</b> of the loop, just before the condition is checked again.</p></div></details>
+ </div>
+</section>
+
+<section id="mistakes">
+ <div class="card">
+  <h2>Five mistakes that cost exam marks</h2>
+  <h3>1 · Setting the total inside the loop</h3>
+  <div class="pair"><div class="no"><p>✗ total restarts every pass</p><pre><code>for i in range(5):
+    total = 0
+    total = total + mark</code></pre></div><div class="yes"><p>✓ set once, before</p><pre><code>total = 0
+for i in range(5):
+    total = total + mark</code></pre></div></div>
+  <h3>2 · Replacing instead of adding</h3>
+  <div class="pair"><div class="no"><p>✗ keeps only the last value</p><pre><code>total = mark</code></pre></div><div class="yes"><p>✓ keeps the old total and adds</p><pre><code>total = total + mark</code></pre></div></div>
+  <h3>3 · Counting outside the if</h3>
+  <div class="pair"><div class="no"><p>✗ counts every pass</p><pre><code>if mark &gt;= 50:
+    print("Pass")
+count = count + 1</code></pre></div><div class="yes"><p>✓ counts only passes</p><pre><code>if mark &gt;= 50:
+    print("Pass")
+    count = count + 1</code></pre></div></div>
+  <h3>4 · Printing inside the loop</h3>
+  <div class="pair"><div class="no"><p>✗ prints on every pass</p><pre><code>for i in range(5):
+    total = total + mark
+    print(total)</code></pre></div><div class="yes"><p>✓ prints once, at the left edge</p><pre><code>for i in range(5):
+    total = total + mark
+print(total)</code></pre></div></div>
+  <h3>5 · Counting the rogue value</h3>
+  <div class="pair"><div class="no"><p>✗ the 0 gets counted</p><pre><code>while number != 0:
+    number = int(input())
+    count = count + 1</code></pre></div><div class="yes"><p>✓ read first, read again last</p><pre><code>number = int(input())
+while number != 0:
+    count = count + 1
+    number = int(input())</code></pre></div></div>
+ </div>
+</section>
+
+<section id="challenges">
+ <div class="part"><b>F</b><div><h2 style="margin:0">Challenges 1–10</h2><p>17–55 minutes · Bronze → Silver → Gold · 40 marks</p></div></div>
+
+ <div class="card">
+  <div class="head"><div class="num">1</div><div class="t"><h3>Predict a running total <span class="lvl">Bronze</span></h3><p>17–19 minutes · do not run the code</p></div><div class="mk">2 marks</div></div>
+<pre><code>total = 0
+for number in range(3, 16, 3):
+    total = total + number
+print(total)</code></pre>
+  <p>One row for each pass. Show <code>total</code> after the line has run. Leave a row blank if the loop does not need it.</p>
+  <div class="scroll"><table><tr><th>number</th><th>total</th></tr>
+   <tr><td><input type="text" data-k="c1n1" data-q="Row 1 number"></td><td><input type="text" data-k="c1t1" data-q="Row 1 total"></td></tr>
+   <tr><td><input type="text" data-k="c1n2" data-q="Row 2 number"></td><td><input type="text" data-k="c1t2" data-q="Row 2 total"></td></tr>
+   <tr><td><input type="text" data-k="c1n3" data-q="Row 3 number"></td><td><input type="text" data-k="c1t3" data-q="Row 3 total"></td></tr>
+   <tr><td><input type="text" data-k="c1n4" data-q="Row 4 number"></td><td><input type="text" data-k="c1t4" data-q="Row 4 total"></td></tr>
+   <tr><td><input type="text" data-k="c1n5" data-q="Row 5 number"></td><td><input type="text" data-k="c1t5" data-q="Row 5 total"></td></tr>
+   <tr><td><input type="text" data-k="c1n6" data-q="Row 6 number" placeholder="(only if needed)"></td><td><input type="text" data-k="c1t6" data-q="Row 6 total"></td></tr>
+  </table></div>
+  <p>Output: <input type="text" data-k="c1o" data-q="Output" style="max-width:200px"></p>
+  <div class="bar"><button class="go chk" type="button">Check my answers</button></div>
+  <div class="fb" aria-live="polite"></div>
+  <div class="hints"><details><summary>Hint 1</summary><div>Start at 3, step 3, stop <b>before</b> 16.</div></details><details><summary>Hint 2</summary><div>The values are 3, 6, 9, 12, 15. Add each one to the total in turn.</div></details></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">2</div><div class="t"><h3>Trace a counter <span class="lvl">Bronze</span></h3><p>19–21 minutes · do not run the code</p></div><div class="mk">3 marks</div></div>
+<pre><code>count = 0
+for number in range(1, 13):
+    if number % 4 == 0 or number % 6 == 0:
+        count = count + 1
+print(count)</code></pre>
+  <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Question</th><th>Answer</th></tr></thead><tbody>
+   <tr><td>a [1]</td><td>List every value of <code>number</code> that makes <code>count</code> go up.</td><td><input type="text" data-k="c2a" data-q="2(a)"></td></tr>
+   <tr><td>b [1]</td><td>What is printed?</td><td><input type="text" data-k="c2b" data-q="2(b)"></td></tr>
+   <tr><td>c [1]</td><td><code>count = count + 1</code> is moved four spaces left, so it lines up with the <code>if</code>. What is printed now, and why?</td><td><textarea data-k="c2c" data-q="2(c)"></textarea></td></tr>
+  </tbody></table></div>
+  <div class="bar"><button class="go chk" type="button">Check my answers</button></div>
+  <div class="fb" aria-live="polite"></div>
+  <div class="hints"><details><summary>Hint 1</summary><div>Go through 1 to 12 and test each number against both conditions.</div></details><details><summary>Hint 2</summary><div>12 is a multiple of 4 <b>and</b> of 6 — but it is still only one pass of the loop.</div></details></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">3</div><div class="t"><h3>Complete the missing code <span class="lvl">Bronze</span></h3><p>21–24 minutes</p></div><div class="mk">3 marks</div></div>
+  <p>The program should ask for the prices of 4 items and print the total.</p>
+<pre><code># Shopping total
+ITEMS = 4
+__________(1)__________
+for item in range(___(2)___):
+    price = int(input("Price: "))
+    total = ______(3)______
+print("Total:", total)</code></pre>
+  <div class="scroll"><table class="stack"><thead><tr><th>Gap</th><th>Your code</th></tr></thead><tbody>
+   <tr><td>(1)</td><td><input type="text" data-k="c3a" data-q="Gap 1"></td></tr>
+   <tr><td>(2)</td><td><input type="text" data-k="c3b" data-q="Gap 2"></td></tr>
+   <tr><td>(3)</td><td><input type="text" data-k="c3c" data-q="Gap 3"></td></tr>
+  </tbody></table></div>
+  <p>With inputs 20, 35, 15, 30 it should print <code>Total: 100</code>.</p>
+  <div class="bar"><button class="go chk" type="button">Check my answers</button></div>
+  <div class="fb" aria-live="polite"></div>
+  <div class="hints"><details><summary>Hint 1</summary><div>Gap (1) runs once, before the loop. What must the total be at the start?</div></details><details><summary>Hint 2</summary><div>Gap (2) should use the constant, not the number 4.</div></details></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">4</div><div class="t"><h3>Total the numbers entered <span class="lvl">Silver</span></h3><p>24–28 minutes</p></div><div class="mk">4 marks</div></div>
+  <p>A ferry makes <code>TRIPS = 5</code> trips a day. Use a <code>for</code> loop to ask for the passengers on each trip, with the trip number in the prompt — <code>Passengers on trip 1: </code> — then print <code>Total passengers: 157</code> (with the real total).</p>
+  <textarea class="code" data-k="c4" data-start="# Ferry passengers&#10;TRIPS = 5&#10;"></textarea>
+  <div class="runner" data-for="c4"></div>
+  <p>Which single line do you change so it works for 7 trips? <input type="text" data-k="c4q" data-q="7 trips"></p>
+  <div class="bar"><button class="chk" type="button">Check</button></div><div class="fb" aria-live="polite"></div>
+  <div class="hints"><details><summary>Hint 1</summary><div>Three steps: total = 0 before the loop · read and add inside · print after.</div></details><details><summary>Hint 2</summary><div>Use <code>range(1, TRIPS + 1)</code> so the trip number starts at 1, and build the prompt with <code>"Passengers on trip " + str(trip) + ": "</code>.</div></details></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">5</div><div class="t"><h3>Count values that meet a condition <span class="lvl">Silver</span></h3><p>28–32 minutes</p></div><div class="mk">4 marks</div></div>
+  <p>Store <code>DAYS = 7</code> and <code>HOT = 35</code>. Ask for the temperature on each day. Count the days that are <b>35 or more</b>. Print <code>Hot days: 3</code> (with the real count).</p>
+  <textarea class="code" data-k="c5" data-start="# Hot days&#10;DAYS = 7&#10;HOT = 35&#10;"></textarea>
+  <div class="runner" data-for="c5"></div>
+  <p>Which input in test 1 checks the boundary, and which operator makes it count? <input type="text" data-k="c5q" data-q="Boundary"></p>
+  <div class="bar"><button class="chk" type="button">Check</button></div><div class="fb" aria-live="polite"></div>
+  <div class="hints"><details><summary>Hint 1</summary><div>"35 or more" — which relational operator includes 35?</div></details><details><summary>Hint 2</summary><div>The counter update goes inside the <code>if</code>, indented eight spaces.</div></details></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">6</div><div class="t"><h3>Total and count at the same time <span class="lvl">Silver</span></h3><p>32–36 minutes</p></div><div class="mk">4 marks</div></div>
+  <p>Constants: <code>PASSENGERS = 6</code> · <code>CHILD_AGE = 12</code> · <code>CHILD_FARE = 20</code> · <code>ADULT_FARE = 35</code>.</p>
+  <p>Ask for each passenger's age. Passengers <b>under</b> <code>CHILD_AGE</code> pay <code>CHILD_FARE</code> and are counted as children; everyone else pays <code>ADULT_FARE</code>. After the loop print <code>Children: 2</code> and <code>Fares: 180 baht</code>.</p>
+  <p>Before you run test 3 (inputs 12, 12, 40, 3, 7, 11), predict its two lines: <input type="text" data-k="c6p" data-q="Test 3 prediction"></p>
+  <div class="bar"><button class="chk" type="button">Check my prediction</button></div><div class="fb" aria-live="polite"></div>
+  <textarea class="code" data-k="c6" data-start="# Ferry fares&#10;PASSENGERS = 6&#10;CHILD_AGE = 12&#10;CHILD_FARE = 20&#10;ADULT_FARE = 35&#10;"></textarea>
+  <div class="runner" data-for="c6"></div>
+  <div class="hints"><details><summary>Hint 1</summary><div>You need two variables set to 0 before the loop: one count, one total.</div></details><details><summary>Hint 2</summary><div>One <code>if / else</code>. The <code>if</code> branch adds 1 to the count <b>and</b> adds <code>CHILD_FARE</code>; the <code>else</code> branch adds <code>ADULT_FARE</code>.</div></details></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">7</div><div class="t"><h3>Calculate an average <span class="lvl">Silver</span></h3><p>36–40 minutes</p></div><div class="mk">3 marks</div></div>
+  <p>Store <code>STUDENTS = 5</code>. Ask for each quiz mark, total them, then work out the average. Print <code>Total: 342</code> and <code>Average: 68.4</code>.</p>
+  <textarea class="code" data-k="c7" data-start="# Quiz average&#10;STUDENTS = 5&#10;"></textarea>
+  <div class="runner" data-for="c7"></div>
+  <p>Why must the average be worked out <b>after</b> the loop? [1]</p>
+  <textarea data-k="c7q"></textarea>
+  <details><summary>Compare with a model answer (after you have written yours)</summary><div>Inside the loop the total is not finished yet, so the average would be wrong on every pass except the last — and it would be worked out again and again for no reason.</div></details>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">8</div><div class="t"><h3>Debug the results program <span class="lvl">Gold</span></h3><p>40–45 minutes</p></div><div class="mk">6 marks</div></div>
+  <p>The program should read 5 scores, total them, count how many passed (50 or more) and print the total, the number who passed and the class average.</p>
+<pre><code>1   PASS_MARK = 50
+2   STUDENTS = 5
+3   for student in range(1, STUDENTS):
+4       total = 0
+5       passed = 0
+6       score = int(input("Score: "))
+7       total = score
+8       if score &gt; PASS_MARK:
+9           passed = passed + 1
+10  average = total / passed
+11  print("Total:", total)
+12  print("Passed:", passed)
+13  print("Average:", average)</code></pre>
+  <h3>8(a) Find the five errors [5]</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Line(s)</th><th>Error</th><th>Correction</th></tr></thead><tbody>
+   <tr><td>1</td><td><input type="text" data-k="c8l1"></td><td><input type="text" data-k="c8e1"></td><td><input type="text" data-k="c8c1"></td></tr>
+   <tr><td>2</td><td><input type="text" data-k="c8l2"></td><td><input type="text" data-k="c8e2"></td><td><input type="text" data-k="c8c2"></td></tr>
+   <tr><td>3</td><td><input type="text" data-k="c8l3"></td><td><input type="text" data-k="c8e3"></td><td><input type="text" data-k="c8c3"></td></tr>
+   <tr><td>4</td><td><input type="text" data-k="c8l4"></td><td><input type="text" data-k="c8e4"></td><td><input type="text" data-k="c8c4"></td></tr>
+   <tr><td>5</td><td><input type="text" data-k="c8l5"></td><td><input type="text" data-k="c8e5"></td><td><input type="text" data-k="c8c5"></td></tr>
+  </tbody></table></div>
+  <h3>8(b) Predict the output of your corrected program [1]</h3>
+  <p>Inputs: 45, 50, 80, 62, 38. Write the three printed lines.</p>
+  <input type="text" data-k="c8b" data-q="8(b)">
+  <div class="bar"><button class="chk" type="button">Check my prediction</button></div><div class="fb" aria-live="polite"></div>
+  <p>Now type your corrected program and run the tests.</p>
+  <textarea class="code" data-k="c8code" data-start="# Results program (corrected)&#10;"></textarea>
+  <div class="runner" data-for="c8code"></div>
+  <div class="hints"><details><summary>Hint 1</summary><div>Check: how many times the loop runs · where the total and count are set · how the total grows.</div></details><details><summary>Hint 2</summary><div>Also check the pass boundary ("50 or more"), and what you divide by to get the <b>class</b> average.</div></details></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">9</div><div class="t"><h3>Total input with a while loop <span class="lvl">Gold</span></h3><p>45–50 minutes · rogue value</p></div><div class="mk">4 marks</div></div>
+  <p>A canteen till keeps asking <code>Item price (0 to finish): </code> until 0 is entered.</p>
+  <ul>
+   <li>A price below 0 prints <code>Invalid price</code> and is <b>not</b> added or counted.</li>
+   <li>Valid prices are added to a total and counted. The 0 is never counted.</li>
+   <li>After the loop: if at least one item was entered print <code>Items: 3</code> and <code>Total: 85 baht</code>; otherwise print <code>No items</code>.</li>
+  </ul>
+  <p>Before you run test 4 (inputs 50, 0, 30), predict what it prints: <input type="text" data-k="c9p" data-q="Test 4 prediction"></p>
+  <div class="bar"><button class="chk" type="button">Check my prediction</button></div><div class="fb" aria-live="polite"></div>
+  <textarea class="code" data-k="c9" data-start="# Canteen till&#10;"></textarea>
+  <div class="runner" data-for="c9"></div>
+  <div class="hints"><details><summary>Hint 1</summary><div>Read the first price <b>before</b> the <code>while price != 0:</code> line, and read the next price as the <b>last</b> line inside the loop.</div></details><details><summary>Hint 2</summary><div>Inside the loop: <code>if price &lt; 0:</code> print the message, <code>else:</code> add and count. After the loop: <code>if count &gt; 0:</code> … <code>else:</code> print <code>No items</code>.</div></details></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">10</div><div class="t"><h3>Exam-style: class results <span class="lvl">Gold</span></h3><p>50–55 minutes · finish at home if needed</p></div><div class="mk">7 marks</div></div>
+  <p>A teacher enters the marks for a class of <code>CLASS_SIZE = 6</code> students. <code>MERIT = 70</code>. Write a Python program that:</p>
+  <ul>
+   <li>asks for each student's mark, and uses a <code>while</code> loop to reject any mark below 0 or above 100 — print <code>Invalid mark</code> and ask again;</li>
+   <li>totals the valid marks, and counts how many are at least <code>MERIT</code>;</li>
+   <li>finds the highest and lowest mark;</li>
+   <li>after the loop, prints four lines in this order: <code>Average: 69.0</code> · <code>Highest: 92</code> · <code>Lowest: 45</code> · <code>Merits: 3</code>.</li>
+  </ul>
+  <textarea class="code big" data-k="c10" data-start="# Class results&#10;CLASS_SIZE = 6&#10;MERIT = 70&#10;"></textarea>
+  <div class="runner" data-for="c10"></div>
+  <details><summary>How the 7 marks are given</summary><div><ul>
+   <li>Validation <code>while</code> loop with <code>or</code>, printing the message and asking again [1]</li>
+   <li>Total set to 0 before the loop and updated with each valid mark [1]</li>
+   <li>Merit counter set before the loop, updated inside an <code>if</code> with <code>&gt;= MERIT</code> [1]</li>
+   <li>Highest and lowest given sensible starting values [1] and updated correctly [1]</li>
+   <li>Average calculated after the loop with <code>/</code> [1]</li>
+   <li>Four outputs, in order, after the loop [1]</li>
+  </ul></div></details>
+  <div class="hints"><details><summary>Hint 1</summary><div>Plan first: which variables need a starting value before the <code>for</code> loop? (There are four.)</div></details><details><summary>Hint 2</summary><div>The validation <code>while</code> goes inside the <code>for</code>, straight after the <code>input</code>. Only after it ends do you update the total, the merit count, the highest and the lowest.</div></details></div>
+ </div>
+</section>
+
+<section id="exit">
+ <div class="part"><b>✓</b><div><h2 style="margin:0">Exit ticket</h2><p>55–58 minutes · 4 quick questions · on your own</p></div></div>
+ <div class="card">
+  <p><b>1.</b> Where must <code>total = 0</code> go?</p>
+  <div class="mcq" data-k="e1" data-q="Exit 1">
+   <label><input type="radio" name="e1" value="a"> Inside the loop, as the first line</label>
+   <label><input type="radio" name="e1" value="b"> Before the loop</label>
+   <label><input type="radio" name="e1" value="c"> After the loop, before the print</label>
+  </div>
+  <p><b>2.</b> What is printed?</p>
+<pre><code>total = 0
+for n in range(5, 26, 5):
+    total = total + 1
+print(total)</code></pre>
+  <input type="text" data-k="e2" data-q="Exit 2" style="max-width:200px">
+  <p><b>3.</b> In question 2, is <code>total</code> really a total?</p>
+  <div class="mcq" data-k="e3" data-q="Exit 3">
+   <label><input type="radio" name="e3" value="a"> Yes — it adds up the values of n</label>
+   <label><input type="radio" name="e3" value="b"> No — it adds 1 each pass, so it is really a count</label>
+  </div>
+  <p><b>4.</b> What happens when <code>count</code> is 0 and Python runs <code>average = total / count</code>?</p>
+  <div class="mcq" data-k="e4" data-q="Exit 4">
+   <label><input type="radio" name="e4" value="a"> average becomes 0</label>
+   <label><input type="radio" name="e4" value="b"> average becomes the total</label>
+   <label><input type="radio" name="e4" value="c"> The program crashes with ZeroDivisionError</label>
+  </div>
+  <div class="bar"><button class="go chk" type="button" data-score="sE">Check my exit ticket</button></div>
+  <div class="fb" aria-live="polite"></div>
+  <h3>After the lesson — how confident are you now?</h3>
+  <div class="conf" role="radiogroup" aria-label="Confidence after">
+   <label><input type="radio" name="ca" value="1" data-k="confa"> Not yet</label>
+   <label><input type="radio" name="ca" value="2" data-k="confa"> Getting there</label>
+   <label><input type="radio" name="ca" value="3" data-k="confa"> Confident</label>
+  </div>
+  <p>One thing I still find tricky:</p>
+  <textarea data-k="tricky"></textarea>
+ </div>
+</section>
+
+<section id="practice">
+ <div class="part"><b>★</b><div><h2 style="margin:0">Practice Zone · homework</h2><p>7 challenges · 21 practice points · Bronze → Silver → Gold</p></div></div>
+ <div class="rules">
+  <div><b>Bronze · 2 pts</b>One loop, one total or one counter.</div>
+  <div><b>Silver · 3 pts</b>A total and a counter together, or a trace.</div>
+  <div><b>Gold · 4 pts</b>Highest, lowest or best, with a rogue value or a position.</div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">P1</div><div class="t"><h3>Sum to 100 <span class="lvl">Bronze</span></h3></div><div class="mk">2 pts</div></div>
+  <p>Use a <code>for</code> loop to add every whole number from 1 to 100 inclusive. Print the total once.</p>
+  <textarea class="code" data-k="p1" data-start="# Sum to 100&#10;"></textarea>
+  <div class="runner" data-for="p1"></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">P2</div><div class="t"><h3>Multiples of 7 <span class="lvl">Bronze</span></h3></div><div class="mk">2 pts</div></div>
+  <p>Use <code>range(1, 101)</code>, an <code>if</code> and <code>%</code> to count the multiples of 7 from 1 to 100. Print <code>Multiples of 7: ?</code></p>
+  <textarea class="code" data-k="p2" data-start="# Multiples of 7&#10;"></textarea>
+  <div class="runner" data-for="p2"></div>
+  <p>Check it another way with one expression that uses <code>//</code>: <input type="text" data-k="p2q" data-q="Check with //"></p>
+  <div class="bar"><button class="chk" type="button">Check</button></div><div class="fb" aria-live="polite"></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">P3</div><div class="t"><h3>Step tracker <span class="lvl">Silver</span></h3></div><div class="mk">3 pts</div></div>
+  <p>Store <code>DAYS = 7</code> and <code>GOAL = 10000</code>. Ask for the steps walked each day. Print <code>Total: …</code>, <code>Average: …</code> and <code>Goal days: …</code> (days with 10000 or more).</p>
+  <textarea class="code" data-k="p3" data-start="# Step tracker&#10;DAYS = 7&#10;GOAL = 10000&#10;"></textarea>
+  <div class="runner" data-for="p3"></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">P4</div><div class="t"><h3>Predict, then trace <span class="lvl">Silver</span></h3><p>do not run it until the table is full</p></div><div class="mk">3 pts</div></div>
+<pre><code>total = 0
+count = 0
+number = 1
+while total &lt; 20:
+    total = total + number
+    count = count + 1
+    number = number + 2
+print(count, total)</code></pre>
+  <p>One row per pass, showing the values at the <b>end</b> of that pass.</p>
+  <div class="scroll"><table><tr><th>Pass</th><th>total</th><th>count</th><th>number</th></tr>
+   <tr><td><input type="text" data-k="p4p1" data-q="Row 1 pass"></td><td><input type="text" data-k="p4t1" data-q="Row 1 total"></td><td><input type="text" data-k="p4c1" data-q="Row 1 count"></td><td><input type="text" data-k="p4n1" data-q="Row 1 number"></td></tr>
+   <tr><td><input type="text" data-k="p4p2" data-q="Row 2 pass"></td><td><input type="text" data-k="p4t2" data-q="Row 2 total"></td><td><input type="text" data-k="p4c2" data-q="Row 2 count"></td><td><input type="text" data-k="p4n2" data-q="Row 2 number"></td></tr>
+   <tr><td><input type="text" data-k="p4p3" data-q="Row 3 pass"></td><td><input type="text" data-k="p4t3" data-q="Row 3 total"></td><td><input type="text" data-k="p4c3" data-q="Row 3 count"></td><td><input type="text" data-k="p4n3" data-q="Row 3 number"></td></tr>
+   <tr><td><input type="text" data-k="p4p4" data-q="Row 4 pass"></td><td><input type="text" data-k="p4t4" data-q="Row 4 total"></td><td><input type="text" data-k="p4c4" data-q="Row 4 count"></td><td><input type="text" data-k="p4n4" data-q="Row 4 number"></td></tr>
+   <tr><td><input type="text" data-k="p4p5" data-q="Row 5 pass"></td><td><input type="text" data-k="p4t5" data-q="Row 5 total"></td><td><input type="text" data-k="p4c5" data-q="Row 5 count"></td><td><input type="text" data-k="p4n5" data-q="Row 5 number"></td></tr>
+   <tr><td><input type="text" data-k="p4p6" data-q="Row 6 pass" placeholder="(only if needed)"></td><td><input type="text" data-k="p4t6" data-q="Row 6 total"></td><td><input type="text" data-k="p4c6" data-q="Row 6 count"></td><td><input type="text" data-k="p4n6" data-q="Row 6 number"></td></tr>
+  </table></div>
+  <p>Output: <input type="text" data-k="p4o" data-q="Output" style="max-width:200px"></p>
+  <div class="bar"><button class="chk" type="button">Check my trace</button></div><div class="fb" aria-live="polite"></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">P5</div><div class="t"><h3>Two totals in one loop <span class="lvl">Silver</span></h3></div><div class="mk">3 pts</div></div>
+  <p>Use one loop over 1 to 20. Add the even numbers to one total and the odd numbers to another. After the loop print <code>Even total: …</code> and <code>Odd total: …</code>.</p>
+  <textarea class="code" data-k="p5" data-start="# Even and odd totals&#10;"></textarea>
+  <div class="runner" data-for="p5"></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">P6</div><div class="t"><h3>Tallest and shortest <span class="lvl">Gold</span></h3></div><div class="mk">4 pts</div></div>
+  <p>Keep asking for heights in cm until 0 is entered. Count the heights and find the tallest and shortest. Start <code>tallest</code> and <code>shortest</code> from the <b>first</b> height (read it before the loop). Print <code>Count: …</code>, <code>Tallest: …</code>, <code>Shortest: …</code> — or <code>No data</code> if the first input is 0.</p>
+  <textarea class="code" data-k="p6" data-start="# Tallest and shortest&#10;"></textarea>
+  <div class="runner" data-for="p6"></div>
+  <details><summary>Think about it</summary><div>Why would starting with <code>shortest = 0</code> give the wrong answer? Try it and run the tests.</div></details>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">P7</div><div class="t"><h3>Best sales day <span class="lvl">Gold · bridge to lists</span></h3></div><div class="mk">4 pts</div></div>
+  <p>Store <code>DAYS = 5</code>. Ask for each day's sales. Print <code>Total: …</code>, <code>Best day: …</code> (the day number, 1 to 5) and <code>Best sales: …</code>. If two days tie, report the first one.</p>
+  <textarea class="code" data-k="p7" data-start="# Best sales day&#10;DAYS = 5&#10;"></textarea>
+  <div class="runner" data-for="p7"></div>
+  <p>Which day would be reported for test 1 if you used <code>&gt;=</code> instead of <code>&gt;</code>? <input type="text" data-k="p7q" data-q="With >="></p>
+  <div class="bar"><button class="chk" type="button">Check</button></div><div class="fb" aria-live="polite"></div>
+ </div>
+</section>
+
+<section id="final">
+ <div class="card">
+  <h2>Final code review</h2>
+  <p class="out">Tick each one you have checked</p>
+  <ul class="tick" id="ticks"></ul>
+ </div>
+ <div class="card">
+  <h2>Self-score</h2>
+  <p class="out">Review and exit ticket fill in when you press Check. Score the challenges yourself using the tests and mark schemes.</p>
+  <div class="scroll"><table class="score">
+   <tr><th>Section</th><th>Scores</th><th>Total</th></tr>
+   <tr><td>Review</td><td>R <input type="number" min="0" max="12" data-k="sR" data-g="a"> /12</td><td class="tot" id="ta">0 / 12</td></tr>
+   <tr><td>Challenges</td><td style="display:flex;flex-wrap:wrap;gap:8px" id="cs"></td><td class="tot" id="tb">0 / 40</td></tr>
+   <tr><td>Exit ticket</td><td>E <input type="number" min="0" max="4" data-k="sE" data-g="d"> /4</td><td class="tot" id="td">0 / 4</td></tr>
+   <tr><td>Practice</td><td style="display:flex;flex-wrap:wrap;gap:8px" id="ps"></td><td class="tot" id="tc">0 / 21</td></tr>
+   <tr><td><b>Grand total</b></td><td></td><td class="tot" id="tg">0 / 77</td></tr>
+  </table></div>
+  <p><button class="warn" id="clr" type="button">Clear my answers</button> <span id="clrm" class="out"></span></p>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const ANS = JSON.parse(decodeURIComponent(escape(atob("eyJyMSI6IHsiZXEiOiBbIjI1Il0sICJ0aXAiOiAiKiogZmlyc3Q6IDMgKiogMiA9IDkuIFRoZW4gMiAqIDkgPSAxOC4gVGhlbiA3ICsgMTguIn0sICJyMiI6IHsiZXEiOiBbIjQiXSwgInRpcCI6ICIvLyBrZWVwcyB0aGUgd2hvbGUgbnVtYmVyIG9mIHRpbWVzIDYgZml0cyBpbnRvIDI5LiJ9LCAicjMiOiB7ImVxIjogWyI1Il0sICJ0aXAiOiAiMjkgPSA2IFx1MDBkNyA0ICsgNS4gJSBnaXZlcyB3aGF0IGlzIGxlZnQgb3Zlci4ifSwgInI0IjogeyJlcSI6IFsiMTUiXSwgInRpcCI6ICJpbnQoKSB0dXJucyB0aGUgdGV4dCBcIjEyXCIgaW50byB0aGUgbnVtYmVyIDEyIGZpcnN0LiJ9LCAicjUiOiB7ImVxIjogWyIxMjMiXSwgInRpcCI6ICJUd28gc3RyaW5ncyBhcmUgam9pbmVkLCBub3QgYWRkZWQuIn0sICJyNiI6IHsiZXEiOiBbInRydWUiXSwgInRpcCI6ICJhbmQgaXMgd29ya2VkIG91dCBiZWZvcmUgb3I6IG1lbWJlciBhbmQgYWdlID4gMTIgaXMgVHJ1ZS4ifSwgInI3IjogeyJlcSI6IFsicGFzcyJdLCAidGlwIjogIlB5dGhvbiBydW5zIG9ubHkgdGhlIGZpcnN0IGJyYW5jaCB0aGF0IGlzIFRydWUuIn0sICJyOCI6IHsiZXEiOiBbImp1bmlvciJdLCAidGlwIjogInwgaW5zaWRlIGEgY2FzZSBtZWFucyBcIm9yIHRoaXMgdmFsdWVcIi4ifSwgInI5IjogeyJlcSI6IFsiMjU4MTEiXSwgInRpcCI6ICJTdGFydCAyLCBzdGVwIDMsIHN0b3AgYmVmb3JlIDEyLiJ9LCAicjEwIjogeyJlcSI6IFsiNSJdLCAidGlwIjogIkNoZWNrIG4gZWFjaCB0aW1lOiAxLCAyLCA0LCA4LCAxNiBwYXNzOyAzMiBmYWlscy4ifSwgInIxMSI6IHsiaGFzIjogWyJ3aGlsZSJdLCAidGlwIjogIllvdSBkbyBub3Qga25vdyBob3cgbWFueSB0cmllcyBpdCB3aWxsIHRha2UuIn0sICJyMTIiOiB7ImVxIjogWyJ3aGlsZW1hcms8MG9ybWFyaz4xMDAiLCAid2hpbGVtYXJrPjEwMG9ybWFyazwwIiwgIndoaWxlbm90KDA8PW1hcms8PTEwMCkiLCAid2hpbGVub3QobWFyaz49MGFuZG1hcms8PTEwMCkiXSwgInRpcCI6ICJCZWxvdyB0aGUgbWluaW11bSBPUiBhYm92ZSB0aGUgbWF4aW11bSBcdTIwMTQgYW5kIGVuZCB3aXRoIGEgY29sb24uIn0sICJjMW4xIjogeyJlcSI6IFsiMyJdLCAidGlwIjogIiJ9LCAiYzFuMiI6IHsiZXEiOiBbIjYiXSwgInRpcCI6ICIifSwgImMxbjMiOiB7ImVxIjogWyI5Il0sICJ0aXAiOiAiIn0sICJjMW40IjogeyJlcSI6IFsiMTIiXSwgInRpcCI6ICIifSwgImMxbjUiOiB7ImVxIjogWyIxNSJdLCAidGlwIjogIjE1IGlzIGJlZm9yZSB0aGUgc3RvcCB2YWx1ZSAxNiwgc28gaXQgaXMgaW5jbHVkZWQuIn0sICJjMXQxIjogeyJlcSI6IFsiMyJdLCAidGlwIjogIiJ9LCAiYzF0MiI6IHsiZXEiOiBbIjkiXSwgInRpcCI6ICIifSwgImMxdDMiOiB7ImVxIjogWyIxOCJdLCAidGlwIjogIiJ9LCAiYzF0NCI6IHsiZXEiOiBbIjMwIl0sICJ0aXAiOiAiIn0sICJjMXQ1IjogeyJlcSI6IFsiNDUiXSwgInRpcCI6ICIifSwgImMxbjYiOiB7ImVtcHR5IjogdHJ1ZSwgInRpcCI6ICJUaGUgbG9vcCBkb2VzIG5vdCBydW4gYWdhaW4gXHUyMDE0IGxlYXZlIHRoaXMgcm93IGJsYW5rLiJ9LCAiYzF0NiI6IHsiZW1wdHkiOiB0cnVlLCAidGlwIjogIlRoZSBsb29wIGRvZXMgbm90IHJ1biBhZ2FpbiBcdTIwMTQgbGVhdmUgdGhpcyByb3cgYmxhbmsuIn0sICJjMW8iOiB7ImVxIjogWyI0NSJdLCAidGlwIjogIiJ9LCAiYzJhIjogeyJlcSI6IFsiNDY4MTIiXSwgInRpcCI6ICJDaGVjayBlYWNoIG9mIDEgdG8gMTI6IGlzIGl0IGRpdmlzaWJsZSBieSA0LCBvciBieSA2PyJ9LCAiYzJiIjogeyJlcSI6IFsiNCJdLCAidGlwIjogIjEyIG1hdGNoZXMgYm90aCwgYnV0IGl0IGlzIG9uZSBwYXNzIFx1MjAxNCBjb3VudGVkIG9uY2UuIn0sICJjMmMiOiB7ImhhcyI6IFsiMTIiXSwgInRpcCI6ICJPdXQgb2YgdGhlIGlmLCB0aGUgbGluZSBydW5zIG9uIGV2ZXJ5IHBhc3MuIEhvdyBtYW55IHBhc3NlcyBhcmUgdGhlcmU/In0sICJjM2EiOiB7ImVxIjogWyJ0b3RhbD0wIl0sICJ0aXAiOiAiVGhlIHRvdGFsIG11c3Qgc3RhcnQgYXQgMCBiZWZvcmUgdGhlIGxvb3AuIn0sICJjM2IiOiB7ImVxIjogWyJpdGVtcyIsICIwaXRlbXMiLCAiMWl0ZW1zKzEiXSwgInRpcCI6ICJVc2UgdGhlIGNvbnN0YW50IHNvIHRoZSBsb29wIHJ1bnMgNCB0aW1lcy4ifSwgImMzYyI6IHsiZXEiOiBbInRvdGFsK3ByaWNlIiwgInByaWNlK3RvdGFsIl0sICJ0aXAiOiAiS2VlcCB3aGF0IHlvdSBoYWQsIGFuZCBhZGQgdGhlIG5ldyBwcmljZS4ifSwgImM0cSI6IHsiZXEiOiBbInRyaXBzPTciXSwgInRpcCI6ICJDaGFuZ2UgdGhlIGNvbnN0YW50IFx1MjAxNCBub3RoaW5nIGVsc2UuIn0sICJjNXEiOiB7ImhhcyI6IFsiMzUiLCAiPj0iXSwgInRpcCI6ICJXaGljaCBpbnB1dCBpcyBleGFjdGx5IG9uIHRoZSBsaW5lPyBXaGljaCBvcGVyYXRvciBpbmNsdWRlcyBpdD8ifSwgImM2cCI6IHsiaGFzIjogWyJjaGlsZHJlbjMiLCAiZmFyZXMxNjUiXSwgInRpcCI6ICJVbmRlciAxMiBtZWFucyAxMSBhbmQgYmVsb3cgXHUyMDE0IDEyIHBheXMgdGhlIGFkdWx0IGZhcmUuIn0sICJjOGIiOiB7ImhhcyI6IFsidG90YWwyNzUiLCAicGFzc2VkMyIsICJhdmVyYWdlNTUuMCJdLCAidGlwIjogIkRpdmlkZSBieSB0aGUgbnVtYmVyIG9mIHN0dWRlbnRzLCBub3QgdGhlIG51bWJlciB3aG8gcGFzc2VkLiA1MCBpcyBhIHBhc3MuIn0sICJjOXAiOiB7ImhhcyI6IFsiaXRlbXMxIiwgInRvdGFsNTAiXSwgInRpcCI6ICJUaGUgbG9vcCBzdG9wcyBhdCAwIFx1MjAxNCBpcyB0aGUgMzAgZXZlciByZWFkPyJ9LCAicDJxIjogeyJoYXMiOiBbIjEwMC8vNyJdLCAidGlwIjogIkhvdyBtYW55IHdob2xlIDdzIGZpdCBpbnRvIDEwMD8ifSwgInA0cDEiOiB7ImVxIjogWyIxIl0sICJ0aXAiOiAiIn0sICJwNHQxIjogeyJlcSI6IFsiMSJdLCAidGlwIjogIiJ9LCAicDRjMSI6IHsiZXEiOiBbIjEiXSwgInRpcCI6ICIifSwgInA0bjEiOiB7ImVxIjogWyIzIl0sICJ0aXAiOiAiIn0sICJwNHAyIjogeyJlcSI6IFsiMiJdLCAidGlwIjogIiJ9LCAicDR0MiI6IHsiZXEiOiBbIjQiXSwgInRpcCI6ICIifSwgInA0YzIiOiB7ImVxIjogWyIyIl0sICJ0aXAiOiAiIn0sICJwNG4yIjogeyJlcSI6IFsiNSJdLCAidGlwIjogIiJ9LCAicDRwMyI6IHsiZXEiOiBbIjMiXSwgInRpcCI6ICIifSwgInA0dDMiOiB7ImVxIjogWyI5Il0sICJ0aXAiOiAiIn0sICJwNGMzIjogeyJlcSI6IFsiMyJdLCAidGlwIjogIiJ9LCAicDRuMyI6IHsiZXEiOiBbIjciXSwgInRpcCI6ICIifSwgInA0cDQiOiB7ImVxIjogWyI0Il0sICJ0aXAiOiAiIn0sICJwNHQ0IjogeyJlcSI6IFsiMTYiXSwgInRpcCI6ICIifSwgInA0YzQiOiB7ImVxIjogWyI0Il0sICJ0aXAiOiAiIn0sICJwNG40IjogeyJlcSI6IFsiOSJdLCAidGlwIjogIjE2IGlzIHN0aWxsIGJlbG93IDIwLCBzbyB0aGVyZSBpcyBvbmUgbW9yZSBwYXNzLiJ9LCAicDRwNSI6IHsiZXEiOiBbIjUiXSwgInRpcCI6ICIifSwgInA0dDUiOiB7ImVxIjogWyIyNSJdLCAidGlwIjogIiJ9LCAicDRjNSI6IHsiZXEiOiBbIjUiXSwgInRpcCI6ICIifSwgInA0bjUiOiB7ImVxIjogWyIxMSJdLCAidGlwIjogIiJ9LCAicDRwNiI6IHsiZW1wdHkiOiB0cnVlLCAidGlwIjogIlRoZSBsb29wIGRvZXMgbm90IHJ1biBhZ2FpbiBcdTIwMTQgbGVhdmUgdGhpcyByb3cgYmxhbmsuIn0sICJwNHQ2IjogeyJlbXB0eSI6IHRydWUsICJ0aXAiOiAiVGhlIGxvb3AgZG9lcyBub3QgcnVuIGFnYWluIFx1MjAxNCBsZWF2ZSB0aGlzIHJvdyBibGFuay4ifSwgInA0YzYiOiB7ImVtcHR5IjogdHJ1ZSwgInRpcCI6ICJUaGUgbG9vcCBkb2VzIG5vdCBydW4gYWdhaW4gXHUyMDE0IGxlYXZlIHRoaXMgcm93IGJsYW5rLiJ9LCAicDRuNiI6IHsiZW1wdHkiOiB0cnVlLCAidGlwIjogIlRoZSBsb29wIGRvZXMgbm90IHJ1biBhZ2FpbiBcdTIwMTQgbGVhdmUgdGhpcyByb3cgYmxhbmsuIn0sICJwNG8iOiB7ImVxIjogWyI1MjUiXSwgInRpcCI6ICJwcmludChjb3VudCwgdG90YWwpIHB1dHMgYSBzcGFjZSBiZXR3ZWVuIHRoZSB0d28gdmFsdWVzLiJ9LCAicDdxIjogeyJoYXMiOiBbIjUiXSwgInRpcCI6ICJXaXRoID49LCBhIGxhdGVyIGVxdWFsIHZhbHVlIHJlcGxhY2VzIHRoZSBiZXN0IGRheS4ifSwgImUxIjogeyJlcSI6IFsiYiJdLCAidGlwIjogIiJ9LCAiZTIiOiB7ImVxIjogWyI1Il0sICJ0aXAiOiAiIn0sICJlMyI6IHsiZXEiOiBbImIiXSwgInRpcCI6ICIifSwgImU0IjogeyJlcSI6IFsiYyJdLCAidGlwIjogIiJ9fQ=="))));
+const TESTS = {"c4": [{"in": ["30", "42", "25", "38", "22"], "out": ["Total passengers: 157"]}, {"in": ["12", "12", "12", "12", "12"], "out": ["Total passengers: 60"]}], "c5": [{"in": ["33", "36", "35", "31", "38", "34", "29"], "out": ["Hot days: 3"]}, {"in": ["30", "30", "30", "30", "30", "30", "30"], "out": ["Hot days: 0"]}], "c6": [{"in": ["8", "30", "45", "11", "12", "60"], "out": ["Children: 2", "Fares: 180 baht"]}, {"in": ["5", "5", "5", "5", "5", "5"], "out": ["Children: 6", "Fares: 120 baht"]}, {"in": ["12", "12", "40", "3", "7", "11"], "out": ["Children: 3", "Fares: 165 baht"]}], "c7": [{"in": ["72", "58", "91", "64", "57"], "out": ["Total: 342", "Average: 68.4"]}, {"in": ["50", "50", "50", "50", "50"], "out": ["Total: 250", "Average: 50.0"]}], "c8code": [{"in": ["45", "50", "80", "62", "38"], "out": ["Total: 275", "Passed: 3", "Average: 55.0"]}, {"in": ["50", "50", "50", "50", "50"], "out": ["Total: 250", "Passed: 5", "Average: 50.0"]}], "c9": [{"in": ["25", "40", "20", "0"], "out": ["Items: 3", "Total: 85 baht"]}, {"in": ["0"], "out": ["No items"]}, {"in": ["15", "-5", "10", "0"], "out": ["Invalid price", "Items: 2", "Total: 25 baht"]}, {"in": ["50", "0", "30"], "out": ["Items: 1", "Total: 50 baht"]}], "c10": [{"in": ["64", "105", "88", "45", "70", "-3", "92", "55"], "out": ["Invalid mark", "Invalid mark", "Average: 69.0", "Highest: 92", "Lowest: 45", "Merits: 3"]}, {"in": ["70", "70", "70", "70", "70", "70"], "out": ["Average: 70.0", "Highest: 70", "Lowest: 70", "Merits: 6"]}, {"in": ["0", "100", "50", "50", "50", "50"], "out": ["Average: 50.0", "Highest: 100", "Lowest: 0", "Merits: 1"]}], "p1": [{"in": [], "out": ["5050"]}], "p2": [{"in": [], "out": ["Multiples of 7: 14"]}], "p3": [{"in": ["8000", "12000", "10000", "6500", "11000", "9500", "13000"], "out": ["Total: 70000", "Average: 10000.0", "Goal days: 4"]}], "p5": [{"in": [], "out": ["Even total: 110", "Odd total: 100"]}], "p6": [{"in": ["152", "168", "145", "171", "160", "0"], "out": ["Count: 5", "Tallest: 171", "Shortest: 145"]}, {"in": ["0"], "out": ["No data"]}, {"in": ["160", "0"], "out": ["Count: 1", "Tallest: 160", "Shortest: 160"]}], "p7": [{"in": ["1200", "950", "1800", "1400", "1800"], "out": ["Total: 7150", "Best day: 3", "Best sales: 1800"]}, {"in": ["500", "400", "300", "200", "100"], "out": ["Total: 1500", "Best day: 1", "Best sales: 500"]}]};
+const HARNESS = "import sys, io, traceback, json\n\ndef run_one(code, inputs):\n    buf = io.StringIO()\n    queue = list(inputs)\n    def fake_input(prompt=\"\"):\n        if not queue:\n            raise EOFError(\"NO_MORE_INPUT\")\n        return queue.pop(0)\n    env = {\"__name__\": \"__main__\", \"input\": fake_input}\n    old = sys.stdout\n    sys.stdout = buf\n    err = \"\"\n    try:\n        exec(compile(code, \"your_code\", \"exec\"), env)\n    except EOFError as e:\n        err = \"NO_MORE_INPUT\" if str(e) == \"NO_MORE_INPUT\" else \"EOFError\"\n    except BaseException as e:\n        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == \"your_code\"]\n        where = (\" (line \" + str(frames[-1].lineno) + \")\") if frames else \"\"\n        if isinstance(e, SyntaxError):\n            where = \" (line \" + str(e.lineno) + \")\"\n            msg = type(e).__name__ + \": \" + str(e.msg)\n        else:\n            msg = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        err = msg + where\n    finally:\n        sys.stdout = old\n    return {\"out\": buf.getvalue(), \"err\": err, \"left\": len(queue)}\n\ndef run_all(code, tests_json):\n    tests = json.loads(tests_json)\n    return json.dumps([run_one(code, t) for t in tests])\n";
+const KEY = 'tc-lab-';
+const store = {get(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}},del(k){try{localStorage.removeItem(KEY+k)}catch(e){}}};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().replace(/[\s,:"'·]/g, '');
+
+/* ---------- build lists ---------- */
+const ticks = ["I set every total and counter to 0 before the loop.","Totals grow with total = total + value; counters grow with count = count + 1.","When I count only some values, the counter update is inside the if.","Each result is printed once, at the left edge, after the loop.","The average uses /, after the loop, and divides by the right number.","Highest starts below any possible value and lowest above it — or both start from the first value.","My rogue value (0) is never added or counted.","My validation condition uses or (below the minimum or above the maximum).","Constants are in ALL CAPITALS; total, count and average are lower case.","All my tests pass."];
+document.getElementById('ticks').innerHTML = ticks.map((t,i) => `<li><label><input type="checkbox" data-k="tick${i}"><span>${t}</span></label></li>`).join('');
+const cm = [2,3,3,4,4,4,3,6,4,7], pm = [2,2,3,3,3,4,4];
+document.getElementById('cs').innerHTML = cm.map((m,i) => `<label>${i+1} <input type="number" min="0" max="${m}" data-k="sc${i}" data-g="b"> /${m}</label>`).join('');
+document.getElementById('ps').innerHTML = pm.map((m,i) => `<label>P${i+1} <input type="number" min="0" max="${m}" data-k="sp${i}" data-g="c"> /${m}</label>`).join('');
+for (const r of document.querySelectorAll('.runner')) {
+  const k = r.dataset.for, n = (TESTS[k] || []).length;
+  r.innerHTML = `<div class="bar"><button class="go run" type="button">Run ${n} test${n===1?'':'s'}</button><input type="text" class="own" placeholder="Or type your own inputs, e.g. 25, 40, 0" aria-label="Your own inputs"><button class="mine" type="button">Run with my inputs</button></div><div class="status" aria-live="polite"></div><div class="res"></div>`;
+}
+
+/* ---------- save and restore ---------- */
+const fields = [...document.querySelectorAll('input[data-k],textarea[data-k]')];
+const mcqs = [...document.querySelectorAll('.mcq[data-k]')];
+const written = f => f.value.trim() && f.value !== (f.dataset.start || '').replace(/&#10;/g,'\n');
+const answers = fields.filter(f => f.tagName === 'TEXTAREA' || (f.type === 'text' && !f.classList.contains('own')));
+function prog(){ const n = answers.filter(written).length + mcqs.filter(m => m.querySelector('input:checked')).length, all = answers.length + mcqs.length; document.getElementById('prog').textContent = n + ' of ' + all + ' answers written · ' + Math.round(n/all*100) + '%'; }
+function scores(){ let g = 0; for (const [id,max] of [['a',12],['b',40],['c',21],['d',4]]) { let s = 0; document.querySelectorAll('[data-g="'+id+'"]').forEach(i => { s += Math.max(0, Math.min(+i.value || 0, +i.max)); }); g += s; document.getElementById('t'+id).textContent = s + ' / ' + max; } document.getElementById('tg').textContent = g + ' / 77'; }
+for (const f of fields) {
+  const v = store.get(f.dataset.k);
+  if (f.type === 'radio') { if (v === f.value) f.checked = true; }
+  else if (f.type === 'checkbox') f.checked = v === '1';
+  else if (v !== null) f.value = v;
+  else if (f.dataset.start) f.value = f.dataset.start;
+  f.addEventListener('input', () => { store.set(f.dataset.k, f.type === 'checkbox' ? (f.checked ? '1' : '0') : f.value); f.classList.remove('right','wrong'); prog(); scores(); });
+  f.addEventListener('change', () => { if (f.type === 'radio' || f.type === 'checkbox') { store.set(f.dataset.k, f.type === 'checkbox' ? (f.checked ? '1' : '0') : f.value); prog(); } });
+}
+for (const m of mcqs) {
+  const v = store.get(m.dataset.k);
+  for (const r of m.querySelectorAll('input')) { if (r.value === v) r.checked = true; r.addEventListener('change', () => { store.set(m.dataset.k, r.value); m.querySelectorAll('label').forEach(l => l.classList.remove('right','wrong')); prog(); }); }
+}
+prog(); scores();
+
+/* ---------- code editor keys ---------- */
+for (const t of document.querySelectorAll('textarea.code')) {
+  t.setAttribute('spellcheck','false'); t.setAttribute('autocapitalize','off'); t.setAttribute('autocomplete','off');
+  t.addEventListener('keydown', e => {
+    const s = t.selectionStart, v = t.value;
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); t.setRangeText('    ', s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+    else if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); const ls = v.lastIndexOf('\n', s-1) + 1; const sp = v.slice(ls).match(/^ {1,4}/); if (sp) { t.setRangeText('', ls, ls + sp[0].length, 'start'); t.selectionStart = t.selectionEnd = Math.max(ls, s - sp[0].length); t.dispatchEvent(new Event('input')); } }
+    else if (e.key === 'Enter' && !e.isComposing) { const ls = v.lastIndexOf('\n', s-1) + 1; const line = v.slice(ls, s); let ind = line.match(/^ */)[0]; if (/:\s*$/.test(line)) ind += '    '; e.preventDefault(); t.setRangeText('\n' + ind, s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+  });
+}
+
+/* ---------- instant checking ---------- */
+function judge(spec, val){
+  const n = norm(val);
+  if (spec.empty) return n === '' ? 'right' : 'wrong';
+  if (n === '') return 'blank';
+  if (spec.eq) return spec.eq.includes(n) ? 'right' : 'wrong';
+  if (spec.has) return spec.has.every(p => n.includes(p)) ? 'right' : 'wrong';
+  return 'blank';
+}
+for (const b of document.querySelectorAll('button.chk')) {
+  b.addEventListener('click', () => {
+    let scope = b.closest('.card'), fb = b.parentElement.nextElementSibling;
+    let prev = b.parentElement.previousElementSibling, within = [];
+    // only check fields that come before this button inside the card
+    const all = [...scope.querySelectorAll('input[data-k],textarea[data-k],.mcq[data-k]')].filter(el => ANS[el.dataset.k] && (b.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING));
+    const done = new Set(); let right = 0, total = 0; const tips = [];
+    for (const el of all) {
+      const k = el.dataset.k; if (done.has(k)) continue; done.add(k);
+      const spec = ANS[k]; total++;
+      if (el.classList.contains('mcq')) {
+        const c = el.querySelector('input:checked'); el.querySelectorAll('label').forEach(l => l.classList.remove('right','wrong'));
+        if (!c) { tips.push(`<li><b>${esc(el.dataset.q)}</b>: choose an answer.</li>`); continue; }
+        const ok = c.value === spec.eq[0]; c.parentElement.classList.add(ok ? 'right' : 'wrong'); if (ok) right++; else tips.push(`<li><b>${esc(el.dataset.q)}</b>: not quite — think again.</li>`); continue;
+      }
+      const r = judge(spec, el.value); el.classList.remove('right','wrong');
+      if (r === 'right') { right++; if (el.value.trim()) el.classList.add('right'); }
+      else if (r === 'wrong') { el.classList.add('wrong'); tips.push(`<li><b>${esc(el.dataset.q || k)}</b>: ${esc(spec.tip || 'not quite — check it again.')}</li>`); }
+      else tips.push(`<li><b>${esc(el.dataset.q || k)}</b>: not answered yet.</li>`);
+    }
+    const msg = right === total ? 'All correct — well done!' : right + ' of ' + total + ' correct. Fix the red ones and check again.';
+    fb.innerHTML = `<div class="sum" style="color:var(${right===total?'--ok':'--acc'})">${msg}</div>` + (tips.length ? `<ul>${tips.join('')}</ul>` : '');
+    if (b.dataset.score) { const s = document.querySelector(`[data-k="${b.dataset.score}"]`); s.value = right; store.set(b.dataset.score, String(right)); scores(); }
+  });
+}
+
+/* ---------- Python runner (Pyodide in a worker) ---------- */
+const PYO = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const WORKER = `const HARNESS=${JSON.stringify(HARNESS)};
+importScripts("${PYO}pyodide.js");
+let runAll=null;
+const ready=loadPyodide({indexURL:"${PYO}"}).then(py=>{py.runPython(HARNESS);runAll=py.globals.get("run_all");postMessage({type:"ready"});}).catch(e=>postMessage({type:"fail",msg:String(e)}));
+onmessage=async e=>{await ready;if(!runAll)return;const d=e.data;try{postMessage({type:"result",res:JSON.parse(runAll(d.code,JSON.stringify(d.tests)))})}catch(err){postMessage({type:"result",res:null,msg:String(err)})}};`;
+let worker = null, ready = false, job = null, loadTimer = null;
+const setStatus = t => document.querySelectorAll('.runner .status').forEach(s => { if (s.dataset.busy) s.textContent = t; });
+function killWorker(){ if (worker) worker.terminate(); worker = null; ready = false; clearTimeout(loadTimer); }
+function makeWorker(){
+  try { worker = new Worker(URL.createObjectURL(new Blob([WORKER], {type:'text/javascript'}))); } catch (e) { worker = null; return false; }
+  ready = false;
+  loadTimer = setTimeout(() => { if (!ready && job) { const j = job; job = null; killWorker(); j.done({fail:'Python took too long to load.'}); } }, 90000);
+  worker.onmessage = e => {
+    const m = e.data;
+    if (m.type === 'ready') { ready = true; clearTimeout(loadTimer); if (job) job.start(); }
+    else if (m.type === 'fail') { const j = job; job = null; killWorker(); if (j) j.done({fail:m.msg}); }
+    else if (m.type === 'result' && job) { const j = job; job = null; clearTimeout(j.timer); j.done({res:m.res, msg:m.msg}); }
+  };
+  worker.onerror = () => { const j = job; job = null; killWorker(); if (j) j.done({fail:'Python could not start in this browser.'}); };
+  return true;
+}
+function runPython(code, tests){
+  return new Promise(done => {
+    if (!worker && !makeWorker()) return done({fail:'Python could not start in this browser.'});
+    job = { done, timer:null, start(){ this.timer = setTimeout(() => { if (job === this) { job = null; killWorker(); done({timeout:true}); } }, 5000); worker.postMessage({code, tests}); } };
+    if (ready) job.start(); else setStatus('Loading Python… the first run takes 10–20 seconds.');
+  });
+}
+const lines = s => s.replace(/\s+$/, '').split('\n').map(l => l.trim().replace(/\s+/g, ' ')).filter((l, i, a) => !(l === '' && i === a.length - 1));
+function explain(err, left){
+  if (err === 'NO_MORE_INPUT') return 'Your program asked for more input than this test gives. Does your loop run too many times, or miss the rogue value / break?';
+  const tips = [['IndentationError','Check indents: four spaces for each level, and nothing indented that should not be.'],['SyntaxError','Check colons at the end of for / while / if / else lines, brackets, quotes and = vs ==.'],['NameError','A variable is used before it has a value, or its name is spelt differently. Did you set it to 0 before the loop?'],['ZeroDivisionError','You divided by 0. Check what you divide by, and that count is above 0 first.'],['ValueError','int() was given something that is not a whole number.'],['TypeError','You mixed text and numbers. Use int() on input, or str() when joining text.']];
+  const t = tips.find(([n]) => err.startsWith(n));
+  return t ? t[1] : '';
+}
+async function doRun(btn, mine){
+  const r = btn.closest('.runner'), k = r.dataset.for, ta = document.querySelector(`textarea[data-k="${k}"]`), st = r.querySelector('.status'), out = r.querySelector('.res');
+  const tests = mine ? [{in: r.querySelector('.own').value.split(',').map(s => s.trim()).filter(Boolean), out:null}] : TESTS[k];
+  r.querySelectorAll('button').forEach(b => b.disabled = true); st.dataset.busy = '1'; st.textContent = ready ? 'Running…' : 'Loading Python… the first run takes 10–20 seconds.'; out.innerHTML = '';
+  const got = await runPython(ta.value, tests.map(t => t.in));
+  r.querySelectorAll('button').forEach(b => b.disabled = false); delete st.dataset.busy;
+  if (got.fail) { st.textContent = ''; out.innerHTML = `<div class="t fail"><b>Python could not load here.</b> Copy your code into IDLE or Thonny and type the test inputs yourself.<br><small>${esc(got.fail)}</small></div>`; return; }
+  if (got.timeout) { st.textContent = ''; out.innerHTML = `<div class="t fail"><b>Stopped after 5 seconds — a loop never ended.</b> Check that something inside your while loop changes the condition (set, test, change).</div>`; return; }
+  if (!got.res) { st.textContent = ''; out.innerHTML = `<div class="t fail">${esc(got.msg || 'Something went wrong.')}</div>`; return; }
+  let pass = 0;
+  out.innerHTML = got.res.map((res, i) => {
+    const t = tests[i], g = lines(res.out), inp = t.in.length ? t.in.join(', ') : 'none';
+    if (mine) return `<div class="t"><small>Inputs: ${esc(inp)}</small><pre>${esc(res.out || '(nothing printed)')}</pre>${res.err ? `<b>${esc(res.err === 'NO_MORE_INPUT' ? 'Ran out of inputs' : res.err)}</b><br>${esc(explain(res.err))}` : ''}</div>`;
+    const ok = !res.err && g.length === t.out.length && g.every((l, j) => l === t.out[j]);
+    const close = !ok && !res.err && g.length === t.out.length && g.every((l, j) => norm(l) === norm(t.out[j]));
+    if (ok) pass++;
+    let note = '';
+    if (res.err) note = `<b>${esc(res.err === 'NO_MORE_INPUT' ? 'Ran out of inputs' : res.err)}</b><br>${esc(explain(res.err))}`;
+    else if (close) note = 'Almost! The numbers are right — check spaces, capital letters and punctuation.';
+    else if (!ok && res.left) note = 'Your program stopped before using all the inputs. Does the loop run enough times?';
+    else if (!ok && g.length > t.out.length) note = 'You printed more lines than expected. Is a print inside the loop?';
+    return `<div class="t ${ok?'pass':'fail'}"><b>${ok?'✓':'✗'} Test ${i+1}</b> · inputs: ${esc(inp)}${ok?'':`<div class="cols"><div><small>Expected</small><pre>${esc(t.out.join('\n'))}</pre></div><div><small>Your output</small><pre>${esc(res.out.replace(/\s+$/,'') || '(nothing printed)')}</pre></div></div>`}${note ? `<div>${note}</div>` : ''}</div>`;
+  }).join('');
+  st.textContent = mine ? '' : (pass === tests.length ? (pass === 1 ? 'The test passes — great work!' : `All ${pass} tests pass — great work!`) : `${pass} of ${tests.length} tests pass.`);
+}
+document.addEventListener('click', e => { const b = e.target.closest('.runner button'); if (b) doRun(b, b.classList.contains('mine')); });
+
+/* ---------- clear ---------- */
+let armed = false; const clr = document.getElementById('clr'), clrm = document.getElementById('clrm');
+clr.addEventListener('click', () => {
+  if (!armed) { armed = true; clr.textContent = 'Click again to clear everything'; clrm.textContent = 'This cannot be undone.'; setTimeout(() => { armed = false; clr.textContent = 'Clear my answers'; clrm.textContent = ''; }, 5000); return; }
+  for (const f of fields) { store.del(f.dataset.k); if (f.type === 'checkbox' || f.type === 'radio') f.checked = false; else f.value = f.dataset.start || ''; f.classList.remove('right','wrong'); }
+  for (const m of mcqs) { store.del(m.dataset.k); m.querySelectorAll('input').forEach(r => r.checked = false); m.querySelectorAll('label').forEach(l => l.classList.remove('right','wrong')); }
+  document.querySelectorAll('.fb,.res').forEach(d => d.innerHTML = '');
+  armed = false; clr.textContent = 'Clear my answers'; clrm.textContent = 'Cleared.'; prog(); scores();
+});
+
+/* ---------- header animation ---------- */
+const cells = document.getElementById('cells'), tv = document.getElementById('tv'), cv = document.getElementById('cv'), tl = document.getElementById('tl');
+cells.innerHTML = [1,2,3,4,5].map(n => `<div class="cell">${n}</div>`).join('');
+const cs = [...cells.children]; let step = 0, tot = 0;
+function tick(){ if (step === 5) { step = 0; tot = 0; cs.forEach(c => c.classList.remove('on')); tv.textContent = '0'; cv.textContent = '0'; tl.textContent = 'Start: total = 0, count = 0'; return; } const n = step + 1, before = tot; tot += n; cs[step].classList.add('on'); tv.textContent = tot; cv.textContent = n; tl.textContent = 'Pass ' + n + ': total = ' + before + ' + ' + n + ' = ' + tot + ' · count = ' + n; step++; }
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i = 0; i < 5; i++) tick(); } else setInterval(tick, 1400);
+}
+</script>
+</body>
+</html>

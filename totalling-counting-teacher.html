@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Guide · Totalling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a teacher's planning binder — calm, complete, quick to scan mid-lesson.
+   IDEA: the answer key that sits beside the student workbook, same colours, darker cover.
+   PICTURE: a lesson timeline bar across the first screen showing the 60 minutes in phases.
+   COLOUR and TYPE: deep sea blue cover, white pages, coral for marks, green for answers; IBM Plex Sans + JetBrains Mono.
+   LAYOUT: one column; plan first, then misconceptions, then the full answer key; a projector toggle hides answers. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#0c1620);--paper:light-dark(#ffffff,#12202c);--ink:light-dark(#14212b,#e6eef4);--mute:light-dark(#566673,#9fb0bd);--line:light-dark(#d9e2e9,#253645);--sea:light-dark(#0b3550,#0b3550);--sea2:light-dark(#e3eff6,#163447);--acc:light-dark(#d0532d,#ff8a63);--ok:light-dark(#1d7a4f,#5fd39b);--okbg:light-dark(#eef8f2,#112b20);--code:light-dark(#f2f5f8,#0a131b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px}h3{font-size:19px;margin-top:1em}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{overflow-wrap:anywhere;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;line-height:1.5}
+pre code{background:none;padding:0}
+.top{background:var(--sea);color:#fff;padding:clamp(28px,4vw,52px) max(5vw,16px) 30px}
+.top .in{max-width:1080px;margin:0 auto}
+.top p{color:#cfe2ee;margin:.3em 0}
+.top a{color:#fff}
+.tl{display:flex;margin-top:22px;border-radius:10px;overflow:hidden;font-size:13px}
+.tl div{padding:10px 8px;color:#fff;border-right:2px solid var(--sea)}
+.tl b{display:block;font-size:14px}
+.tl span{opacity:.85}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);overflow-x:auto;align-items:center}
+nav a{flex:none;text-decoration:none;color:inherit;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--sea2)}
+nav label{margin-left:auto;flex:none;display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;min-height:44px;cursor:pointer;padding-left:12px}
+nav input{width:22px;height:22px;accent-color:var(--acc)}
+main{max-width:1040px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+section{margin-top:40px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);margin:16px 0}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
+.mk{font-weight:700;color:var(--acc);white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--sea2);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ans{background:var(--okbg);border-left:4px solid var(--ok);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0}
+.ans pre{background:var(--paper)}
+.ans>b:first-child{color:var(--ok)}
+.hide .ans{filter:blur(7px);cursor:pointer;user-select:none}
+.hide .ans.show{filter:none;user-select:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+ul.ms{padding-left:20px}ul.ms li{margin:3px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--sea2);margin-left:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.tl span{display:none}}
+@media print{nav{display:none}.hide .ans{filter:none}.top{background:#fff;color:#000}.top p{color:#333}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="in">
+ <h1>Teacher guide · Lesson 8: Totalling and counting</h1>
+ <p>IGCSE Computer Science 0265 / 0478 · 2029 syllabus · Python 3.10 · 60 minutes · bridge lesson between loops and lists</p>
+ <p>Student page: <a href="https://claude.ai/artifact/Sh71pmKhponM2bmjYR5Q7h">Totalling and Counting Challenge Lab</a> — share that link with students, not this one.</p>
+ <div class="tl" aria-label="Lesson timeline">
+  <div style="flex:10;background:#3d7ea6"><b>0–10</b><span>Review</span></div>
+  <div style="flex:7;background:#2d6a8f"><b>10–17</b><span>Teach</span></div>
+  <div style="flex:7;background:#b56a3c"><b>17–24</b><span>Bronze</span></div>
+  <div style="flex:16;background:#c0582f"><b>24–40</b><span>Silver</span></div>
+  <div style="flex:15;background:#a8401f"><b>40–55</b><span>Gold</span></div>
+  <div style="flex:5;background:#1d7a4f"><b>55–60</b><span>Exit</span></div>
+ </div>
+</div></header>
+
+<nav><div class="scroll">
+ <a href="#plan">Plan</a><a href="#misc">Misconceptions</a><a href="#review">Review key</a><a href="#key">Challenge key</a><a href="#exit">Exit ticket</a><a href="#practice">Practice key</a><a href="#diff">Differentiation</a>
+ <label><input type="checkbox" id="proj"> Hide answers (projector)</label>
+</div></nav>
+
+<main>
+<section id="plan">
+ <div class="grid2">
+  <div class="card">
+   <h2>Objectives</h2>
+   <ul>
+    <li>Explain total (accumulator) vs count (counter).</li>
+    <li>Initialise both before a loop and update them inside it.</li>
+    <li>Count only values that meet a condition.</li>
+    <li>Calculate an average; find the highest and lowest.</li>
+    <li>Total input ending in a rogue value with <code>while</code>.</li>
+    <li>Trace and debug totalling programs.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h2>Success criteria</h2>
+   <ul>
+    <li>Challenges 1–3 fully correct (instant checks are green).</li>
+    <li>All tests pass for at least two of Challenges 4–7.</li>
+    <li>Finds at least four of the five errors in Challenge 8.</li>
+    <li>Exit ticket 3 or 4 out of 4.</li>
+   </ul>
+   <h3>Prerequisites</h3>
+   <p>Topics 1–7: operators, selection, match-case, <code>for</code>/<code>range</code>, <code>while</code>, validation, <code>break</code>.</p>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Lesson plan</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Time</th><th>Phase</th><th>Teacher</th><th>Students</th><th>Check for understanding</th></tr></thead>
+   <tbody>
+   <tr><td>0–3</td><td>Starter</td><td>Show the running-total animation in the page header. Pause it mentally at pass 3.</td><td>Say the total and the count after pass 3.</td><td>"6 and 3" — why are they different?</td></tr>
+   <tr><td>3–10</td><td>Review R1–R12</td><td>Circulate; note the most-missed question. Recap that one only (usually Q6 <code>and</code> before <code>or</code>, or Q12 validation with <code>or</code>).</td><td>Answer, then press Check. Fix red answers using the tips.</td><td>Score fills in automatically. Aim for 9+/12.</td></tr>
+   <tr><td>10–17</td><td>Teach</td><td>Key words, total vs count table, the four rules. Examples 1–5: students predict <b>before</b> opening each. Then the five mistakes as "spot the bug".</td><td>Predict out loud or on mini whiteboards.</td><td>Cold-call: "Where does <code>count = count + 1</code> go when we only count some values?"</td></tr>
+   <tr><td>17–24</td><td>Bronze C1–C3</td><td>Checkpoint: nobody moves on until C1 is all green.</td><td>Trace and fill gaps; press Check.</td><td>C2(c): can they explain why moving the line gives 12?</td></tr>
+   <tr><td>24–40</td><td>Silver C4–C7</td><td>Mini-plenary at about 32 min: show the two-branch structure of C6 on the board.</td><td>Write code, run the tests, fix failures.</td><td>All tests green. Ask: "Which test checks the boundary?"</td></tr>
+   <tr><td>40–55</td><td>Gold C8–C10</td><td>C8 works well in pairs: one finds errors, one checks with the tests. C10 can be finished at home.</td><td>Debug, then build the exam-style program.</td><td>C8: did they spot dividing by <code>passed</code>?</td></tr>
+   <tr><td>55–58</td><td>Exit ticket</td><td>Silent, individual.</td><td>Four questions; press Check.</td><td>See "next steps" under the exit-ticket key.</td></tr>
+   <tr><td>58–60</td><td>Plenary</td><td>Confidence vote (before vs after). Preview: "Next lesson we keep all six marks in one list."</td><td>Choose confidence; write one tricky thing.</td><td>Read the "tricky" box to plan the next starter.</td></tr>
+   </tbody>
+  </table></div>
+  <h3>About the student page</h3>
+  <ul>
+   <li><b>Check</b> marks short answers and trace tables instantly, with a tip for each wrong answer.</li>
+   <li><b>Run tests</b> runs real Python (Pyodide) in the browser. The first run downloads Python, about 10–20 seconds. Each run stops after 5 seconds, so an endless loop can't freeze the page. The tests compare printed lines only — prompts inside <code>input()</code> are ignored.</li>
+   <li>If Python can't load (blocked network), students can run their code in IDLE or Thonny with the same test inputs.</li>
+   <li>Answers save in the student's own browser only — ask students to show you their page, or use Print to make a PDF.</li>
+  </ul>
+ </div>
+</section>
+
+<section id="misc">
+ <div class="card">
+  <h2>Misconceptions to watch for</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Misconception</th><th>What you see</th><th>Quick fix</th></tr></thead>
+   <tbody>
+   <tr><td>Total set inside the loop</td><td>Total equals the last value only</td><td>Trace two passes on the board; watch it reset.</td></tr>
+   <tr><td><code>total = value</code></td><td>Same symptom as above</td><td>"Keep what you had, and add" — read the line aloud.</td></tr>
+   <tr><td>Counter outside the <code>if</code></td><td>Count equals the number of passes</td><td>Ask "when should it go up?" — then indent it there.</td></tr>
+   <tr><td>Print inside the loop</td><td>Many lines; tests say "more lines than expected"</td><td>Left edge = after the loop.</td></tr>
+   <tr><td>Average inside the loop, or divided by the wrong count</td><td>C8 divides by <code>passed</code></td><td>"Average of what?" — the class, so divide by students.</td></tr>
+   <tr><td>Counting the rogue value</td><td>Count one too high; "ran out of inputs"</td><td>Read before the loop, read again as the last line.</td></tr>
+   <tr><td><code>highest = 0</code> / <code>lowest = 0</code></td><td>Lowest stays 0</td><td>Start outside the possible range, or start from the first value.</td></tr>
+   <tr><td>Using <code>count</code> as a total</td><td>Exit ticket Q3</td><td>Total adds the value; count adds 1.</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section id="review">
+ <div class="card">
+  <div class="head"><h2>Review answers</h2><span class="mk">12 marks</span></div>
+  <div class="ans"><div class="scroll"><table class="stack">
+   <thead><tr><th>Q</th><th>Answer</th><th>Why</th></tr></thead>
+   <tbody>
+   <tr><td>1</td><td><code>25</code></td><td>3 ** 2 = 9; 2 * 9 = 18; 7 + 18</td></tr>
+   <tr><td>2</td><td><code>4</code></td><td>whole number of 6s in 29</td></tr>
+   <tr><td>3</td><td><code>5</code></td><td>29 − 24</td></tr>
+   <tr><td>4</td><td><code>15</code></td><td>int("12") is 12</td></tr>
+   <tr><td>5</td><td><code>123</code></td><td>strings join</td></tr>
+   <tr><td>6</td><td><code>True</code></td><td><code>and</code> first: True and True = True; False or True</td></tr>
+   <tr><td>7</td><td><code>Pass</code></td><td>first True branch only — the elif can never be reached for 70+</td></tr>
+   <tr><td>8</td><td><code>Junior</code></td><td><code>|</code> matches either value</td></tr>
+   <tr><td>9</td><td><code>2 5 8 11</code></td><td>stop 12 excluded</td></tr>
+   <tr><td>10</td><td><code>5</code></td><td>n = 1, 2, 4, 8, 16; 32 fails</td></tr>
+   <tr><td>11</td><td><code>while</code></td><td>number of tries not known in advance</td></tr>
+   <tr><td>12</td><td><code>while mark &lt; 0 or mark &gt; 100:</code></td><td>outside the range on either side</td></tr>
+   </tbody>
+  </table></div></div>
+ </div>
+</section>
+
+<section id="key">
+ <h2>Challenge answers and mark schemes</h2>
+
+ <div class="card">
+  <div class="head"><h3>1 · Predict a running total <span class="tag">Bronze</span></h3><span class="mk">2 marks</span></div>
+  <div class="ans"><b>Answer</b><div class="scroll"><table><tr><th>number</th><td>3</td><td>6</td><td>9</td><td>12</td><td>15</td></tr><tr><th>total</th><td>3</td><td>9</td><td>18</td><td>30</td><td>45</td></tr></table></div>
+  Output <code>45</code>. No sixth row.
+  <ul class="ms"><li>[1] trace table fully correct, with no row for 18</li><li>[1] output 45</li></ul></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><h3>2 · Trace a counter <span class="tag">Bronze</span></h3><span class="mk">3 marks</span></div>
+  <div class="ans"><ul class="ms">
+   <li>(a) [1] <code>4, 6, 8, 12</code></li>
+   <li>(b) [1] <code>4</code> — 12 meets both conditions but is one pass, counted once</li>
+   <li>(c) [1] <code>12</code> — out of the <code>if</code>, the update runs on every pass, and <code>range(1, 13)</code> gives 12 passes</li>
+  </ul></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><h3>3 · Complete the missing code <span class="tag">Bronze</span></h3><span class="mk">3 marks</span></div>
+  <div class="ans"><ul class="ms">
+   <li>(1) [1] <code>total = 0</code></li>
+   <li>(2) [1] <code>ITEMS</code> — accept <code>0, ITEMS</code> or <code>1, ITEMS + 1</code>; do not accept <code>4</code> alone (no constant)</li>
+   <li>(3) [1] <code>total + price</code></li>
+  </ul><pre><code># Shopping total
+ITEMS = 4
+total = 0
+for item in range(ITEMS):
+    price = int(input("Price: "))
+    total = total + price
+print("Total:", total)</code></pre></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><h3>4 · Total the numbers entered <span class="tag">Silver</span></h3><span class="mk">4 marks</span></div>
+  <div class="ans"><pre><code># Ferry passengers
+TRIPS = 5
+total = 0
+for trip in range(1, TRIPS + 1):
+    passengers = int(input("Passengers on trip " + str(trip) + ": "))
+    total = total + passengers
+print("Total passengers:", total)</code></pre>
+  <ul class="ms"><li>[1] total = 0 before the loop</li><li>[1] loop runs TRIPS times using the constant</li><li>[1] input with int() inside the loop; trip number in the prompt</li><li>[1] total = total + passengers; printed once after the loop</li></ul>
+  7 trips: change <code>TRIPS = 7</code> only.</div>
+ </div>
+
+ <div class="card">
+  <div class="head"><h3>5 · Count values that meet a condition <span class="tag">Silver</span></h3><span class="mk">4 marks</span></div>
+  <div class="ans"><pre><code># Hot days
+DAYS = 7
+HOT = 35
+hot_days = 0
+for day in range(DAYS):
+    temperature = int(input("Temperature: "))
+    if temperature &gt;= HOT:
+        hot_days = hot_days + 1
+print("Hot days:", hot_days)</code></pre>
+  <ul class="ms"><li>[1] counter = 0 before the loop</li><li>[1] loop DAYS times with int(input())</li><li>[1] <code>if temperature &gt;= HOT:</code> with the update inside it</li><li>[1] one output after the loop</li></ul>
+  Boundary: the input <b>35</b>, counted because of <code>&gt;=</code>.</div>
+ </div>
+
+ <div class="card">
+  <div class="head"><h3>6 · Total and count at the same time <span class="tag">Silver</span></h3><span class="mk">4 marks</span></div>
+  <div class="ans"><pre><code># Ferry fares
+PASSENGERS = 6
+CHILD_AGE = 12
+CHILD_FARE = 20
+ADULT_FARE = 35
+children = 0
+fares = 0
+for passenger in range(PASSENGERS):
+    age = int(input("Age: "))
+    if age &lt; CHILD_AGE:
+        children = children + 1
+        fares = fares + CHILD_FARE
+    else:
+        fares = fares + ADULT_FARE
+print("Children:", children)
+print("Fares:", fares, "baht")</code></pre>
+  <ul class="ms"><li>[1] both variables = 0 before the loop</li><li>[1] <code>age &lt; CHILD_AGE</code> (12 is an adult)</li><li>[1] child branch updates count and fares; else adds ADULT_FARE</li><li>[1] two lines after the loop in the required format</li></ul>
+  Test 3 prediction (12, 12, 40, 3, 7, 11): <code>Children: 3</code> · <code>Fares: 165 baht</code>.</div>
+ </div>
+
+ <div class="card">
+  <div class="head"><h3>7 · Calculate an average <span class="tag">Silver</span></h3><span class="mk">3 marks</span></div>
+  <div class="ans"><pre><code># Quiz average
+STUDENTS = 5
+total = 0
+for student in range(STUDENTS):
+    mark = int(input("Mark: "))
+    total = total + mark
+average = total / STUDENTS
+print("Total:", total)
+print("Average:", average)</code></pre>
+  <ul class="ms"><li>[1] total initialised and updated in the loop</li><li>[1] <code>average = total / STUDENTS</code> after the loop, both lines printed</li><li>[1] explanation: the total is only complete after the last pass</li></ul></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><h3>8 · Debug the results program <span class="tag">Gold</span></h3><span class="mk">6 marks</span></div>
+  <div class="ans"><div class="scroll"><table class="stack">
+   <thead><tr><th>Line</th><th>Error</th><th>Correction</th></tr></thead><tbody>
+   <tr><td>3</td><td>Loop runs only 4 times</td><td><code>for student in range(STUDENTS):</code></td></tr>
+   <tr><td>4–5</td><td>Total and counter reset every pass</td><td>Move <code>total = 0</code> and <code>passed = 0</code> above the loop</td></tr>
+   <tr><td>7</td><td>Replaces instead of adding</td><td><code>total = total + score</code></td></tr>
+   <tr><td>8</td><td>50 should pass</td><td><code>if score &gt;= PASS_MARK:</code></td></tr>
+   <tr><td>10</td><td>Divides by the number who passed</td><td><code>average = total / STUDENTS</code></td></tr>
+  </tbody></table></div>
+  <pre><code># Results program (corrected)
+PASS_MARK = 50
+STUDENTS = 5
+total = 0
+passed = 0
+for student in range(STUDENTS):
+    score = int(input("Score: "))
+    total = total + score
+    if score &gt;= PASS_MARK:
+        passed = passed + 1
+average = total / STUDENTS
+print("Total:", total)
+print("Passed:", passed)
+print("Average:", average)</code></pre>
+  8(b) [1]: <code>Total: 275</code> · <code>Passed: 3</code> · <code>Average: 55.0</code></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><h3>9 · Total input with a while loop <span class="tag">Gold</span></h3><span class="mk">4 marks</span></div>
+  <div class="ans"><pre><code># Canteen till
+total = 0
+count = 0
+price = int(input("Item price (0 to finish): "))
+while price != 0:
+    if price &lt; 0:
+        print("Invalid price")
+    else:
+        total = total + price
+        count = count + 1
+    price = int(input("Item price (0 to finish): "))
+if count &gt; 0:
+    print("Items:", count)
+    print("Total:", total, "baht")
+else:
+    print("No items")</code></pre>
+  <ul class="ms"><li>[1] first input before the loop, next input as the last line inside; condition <code>!= 0</code> (or <code>while True</code> + <code>break</code>)</li><li>[1] total and count updated only for valid prices</li><li>[1] negative price prints <code>Invalid price</code> and is skipped</li><li>[1] after the loop: two lines, or <code>No items</code> when count is 0</li></ul>
+  Test 4 prediction (50, 0, 30): <code>Items: 1</code> · <code>Total: 50 baht</code> — the 30 is never read.</div>
+ </div>
+
+ <div class="card">
+  <div class="head"><h3>10 · Exam-style: class results <span class="tag">Gold</span></h3><span class="mk">7 marks</span></div>
+  <div class="ans"><pre><code># Class results
+CLASS_SIZE = 6
+MERIT = 70
+total = 0
+merits = 0
+highest = -1
+lowest = 101
+for student in range(CLASS_SIZE):
+    mark = int(input("Mark: "))
+    while mark &lt; 0 or mark &gt; 100:
+        print("Invalid mark")
+        mark = int(input("Mark: "))
+    total = total + mark
+    if mark &gt;= MERIT:
+        merits = merits + 1
+    if mark &gt; highest:
+        highest = mark
+    if mark &lt; lowest:
+        lowest = mark
+average = total / CLASS_SIZE
+print("Average:", average)
+print("Highest:", highest)
+print("Lowest:", lowest)
+print("Merits:", merits)</code></pre>
+  <ul class="ms"><li>[1] validation <code>while</code> with <code>or</code>, message, re-input</li><li>[1] total initialised and updated with each valid mark</li><li>[1] merit counter with <code>&gt;= MERIT</code> inside an <code>if</code></li><li>[1] sensible starting values for highest and lowest (outside 0–100, or the first mark)</li><li>[1] highest and lowest updated correctly</li><li>[1] average after the loop with <code>/</code></li><li>[1] four outputs in order, after the loop</li></ul>
+  Good boundary test: marks 0 and 100 must be accepted; a mark of exactly 70 is a merit. The page's third test (0, 100, 50, 50, 50, 50) checks this.</div>
+ </div>
+</section>
+
+<section id="exit">
+ <div class="card">
+  <div class="head"><h2>Exit ticket key</h2><span class="mk">4 marks</span></div>
+  <div class="ans"><ul class="ms">
+   <li>1 · <b>b</b> — before the loop</li>
+   <li>2 · <b>5</b> — range gives 5, 10, 15, 20, 25 (five passes) and the line adds 1 each time</li>
+   <li>3 · <b>b</b> — it adds 1, so it is really a count</li>
+   <li>4 · <b>c</b> — ZeroDivisionError; check <code>if count &gt; 0:</code> first</li>
+  </ul></div>
+  <h3>Next steps</h3>
+  <ul>
+   <li>Q1 or Q2 wrong → start the next lesson with a 3-minute trace of Example 1.</li>
+   <li>Q3 wrong → revisit the total vs count table; ask them to change Q2's code into a real total.</li>
+   <li>Q4 wrong → link to C9's <code>No items</code> branch.</li>
+   <li>4/4 → go straight to lists; the first list task can be "rewrite C10 with a list of marks".</li>
+  </ul>
+ </div>
+</section>
+
+<section id="practice">
+ <h2>Practice Zone answers</h2>
+ <div class="grid2">
+  <div class="card"><div class="head"><h3>P1 · Sum to 100</h3><span class="mk">2 pts</span></div><div class="ans"><pre><code># Sum to 100
+total = 0
+for number in range(1, 101):
+    total = total + number
+print(total)</code></pre>Output <code>5050</code></div></div>
+  <div class="card"><div class="head"><h3>P2 · Multiples of 7</h3><span class="mk">2 pts</span></div><div class="ans"><pre><code># Multiples of 7
+count = 0
+for number in range(1, 101):
+    if number % 7 == 0:
+        count = count + 1
+print("Multiples of 7:", count)</code></pre><code>Multiples of 7: 14</code>; check with <code>100 // 7</code> = 14</div></div>
+ </div>
+ <div class="card"><div class="head"><h3>P3 · Step tracker</h3><span class="mk">3 pts</span></div><div class="ans"><pre><code># Step tracker
+DAYS = 7
+GOAL = 10000
+total = 0
+goal_days = 0
+for day in range(DAYS):
+    steps = int(input("Steps: "))
+    total = total + steps
+    if steps &gt;= GOAL:
+        goal_days = goal_days + 1
+average = total / DAYS
+print("Total:", total)
+print("Average:", average)
+print("Goal days:", goal_days)</code></pre>Inputs 8000, 12000, 10000, 6500, 11000, 9500, 13000 → <code>Total: 70000</code> · <code>Average: 10000.0</code> · <code>Goal days: 4</code></div></div>
+ <div class="card"><div class="head"><h3>P4 · Predict, then trace</h3><span class="mk">3 pts</span></div><div class="ans"><div class="scroll"><table><tr><th>Pass</th><th>total</th><th>count</th><th>number</th></tr><tr><td>1</td><td>1</td><td>1</td><td>3</td></tr><tr><td>2</td><td>4</td><td>2</td><td>5</td></tr><tr><td>3</td><td>9</td><td>3</td><td>7</td></tr><tr><td>4</td><td>16</td><td>4</td><td>9</td></tr><tr><td>5</td><td>25</td><td>5</td><td>11</td></tr></table></div>Output <code>5 25</code>. Total is 16 after pass 4 (still below 20), so the loop runs once more.</div></div>
+ <div class="grid2">
+  <div class="card"><div class="head"><h3>P5 · Two totals</h3><span class="mk">3 pts</span></div><div class="ans"><pre><code># Even and odd totals
+even_total = 0
+odd_total = 0
+for number in range(1, 21):
+    if number % 2 == 0:
+        even_total = even_total + number
+    else:
+        odd_total = odd_total + number
+print("Even total:", even_total)
+print("Odd total:", odd_total)</code></pre><code>Even total: 110</code> · <code>Odd total: 100</code></div></div>
+  <div class="card"><div class="head"><h3>P6 · Tallest and shortest</h3><span class="mk">4 pts</span></div><div class="ans"><pre><code># Tallest and shortest
+count = 0
+height = int(input("Height in cm (0 to stop): "))
+tallest = height
+shortest = height
+while height != 0:
+    count = count + 1
+    if height &gt; tallest:
+        tallest = height
+    if height &lt; shortest:
+        shortest = height
+    height = int(input("Height in cm (0 to stop): "))
+if count &gt; 0:
+    print("Count:", count)
+    print("Tallest:", tallest)
+    print("Shortest:", shortest)
+else:
+    print("No data")</code></pre>152, 168, 145, 171, 160, 0 → <code>Count: 5</code> · <code>Tallest: 171</code> · <code>Shortest: 145</code>. With <code>shortest = 0</code> the answer stays 0.</div></div>
+ </div>
+ <div class="card"><div class="head"><h3>P7 · Best sales day</h3><span class="mk">4 pts</span></div><div class="ans"><pre><code># Best sales day
+DAYS = 5
+total = 0
+best = -1
+best_day = 0
+for day in range(1, DAYS + 1):
+    sales = int(input("Sales on day " + str(day) + ": "))
+    total = total + sales
+    if sales &gt; best:
+        best = sales
+        best_day = day
+print("Total:", total)
+print("Best day:", best_day)
+print("Best sales:", best)</code></pre>1200, 950, 1800, 1400, 1800 → <code>Total: 7150</code> · <code>Best day: 3</code> · <code>Best sales: 1800</code>. With <code>&gt;=</code> the tie moves it to day 5.</div></div>
+</section>
+
+<section id="diff">
+ <div class="grid2">
+  <div class="card">
+   <h2>Support</h2>
+   <ul>
+    <li>Give the four-rule card (Set · Update · Print · Average) as a printed strip.</li>
+    <li>For C4–C7, start from Example 3 and change it — students see the same shape every time.</li>
+    <li>C10: let them leave out highest/lowest first, get the tests partly green, then add them.</li>
+    <li>Pair a confident student with one who is unsure for C8: one reads the line, one says what it does.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h2>Stretch</h2>
+   <ul>
+    <li>C9: rewrite with <code>while True</code> and <code>break</code>; compare which is clearer.</li>
+    <li>C10: also count the invalid marks entered, and print the range (highest − lowest).</li>
+    <li>P7: also report the worst day, and the number of days above the average (needs two passes — a reason for lists).</li>
+    <li>Ask: "Why can't we print the marks that were above the average with only single variables?" — sets up lists.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Homework and next lesson</h2>
+  <p>Practice Zone P1–P7 (21 points), plus C10 if not finished. Next lesson: <b>Arrays / lists</b> — rewrite C10 storing the six marks in a list, then total, count, find highest/lowest and print marks above the average.</p>
+ </div>
+</section>
+</main>
+<script>
+{
+const box = document.getElementById('proj');
+const apply = () => document.body.classList.toggle('hide', box.checked);
+try { box.checked = localStorage.getItem('tc-teacher-hide') === '1'; } catch (e) {}
+apply();
+box.addEventListener('change', () => { try { localStorage.setItem('tc-teacher-hide', box.checked ? '1' : '0'); } catch (e) {} document.querySelectorAll('.ans.show').forEach(a => a.classList.remove('show')); apply(); });
+document.addEventListener('click', e => { const a = e.target.closest('.hide .ans'); if (a) a.classList.toggle('show'); });
+}
+</script>
+</body>
+</html>
