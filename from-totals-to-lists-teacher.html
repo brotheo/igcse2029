@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Guide · Lists Part 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a teacher's planning binder — calm, complete, quick to scan mid-lesson.
+   IDEA: the answer key that sits beside the student workbook, same colours, darker cover.
+   PICTURE: a lesson timeline bar across the first screen showing the 60 minutes in phases.
+   COLOUR and TYPE: deep sea blue cover, white pages, coral for marks, green for answers; IBM Plex Sans + JetBrains Mono.
+   LAYOUT: one column; plan first, then misconceptions, then the full answer key; a projector toggle hides answers. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#0c1620);--paper:light-dark(#ffffff,#12202c);--ink:light-dark(#14212b,#e6eef4);--mute:light-dark(#566673,#9fb0bd);--line:light-dark(#d9e2e9,#253645);--sea:light-dark(#0b3550,#0b3550);--sea2:light-dark(#e3eff6,#163447);--acc:light-dark(#d0532d,#ff8a63);--ok:light-dark(#1d7a4f,#5fd39b);--okbg:light-dark(#eef8f2,#112b20);--code:light-dark(#f2f5f8,#0a131b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px}h3{font-size:19px;margin-top:1em}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{overflow-wrap:anywhere;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;line-height:1.5}
+pre code{background:none;padding:0}
+.top{background:var(--sea);color:#fff;padding:clamp(28px,4vw,52px) max(5vw,16px) 30px}
+.top .in{max-width:1080px;margin:0 auto}
+.top p{color:#cfe2ee;margin:.3em 0}
+.top a{color:#fff}
+.tl{display:flex;margin-top:22px;border-radius:10px;overflow:hidden;font-size:13px}
+.tl div{padding:10px 8px;color:#fff;border-right:2px solid var(--sea)}
+.tl b{display:block;font-size:14px}
+.tl span{opacity:.85}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);overflow-x:auto;align-items:center}
+nav a{flex:none;text-decoration:none;color:inherit;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--sea2)}
+nav label{margin-left:auto;flex:none;display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;min-height:44px;cursor:pointer;padding-left:12px}
+nav input{width:22px;height:22px;accent-color:var(--acc)}
+main{max-width:1040px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+section{margin-top:40px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);margin:16px 0}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
+.mk{font-weight:700;color:var(--acc);white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--sea2);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ans{background:var(--okbg);border-left:4px solid var(--ok);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0}
+.ans pre{background:var(--paper)}
+.ans>b:first-child{color:var(--ok)}
+.hide .ans{filter:blur(7px);cursor:pointer;user-select:none}
+.hide .ans.show{filter:none;user-select:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+ul.ms{padding-left:20px}ul.ms li{margin:3px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--sea2);margin-left:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.tl span{display:none}}
+@media print{nav{display:none}.hide .ans{filter:none}.top{background:#fff;color:#000}.top p{color:#333}}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="in">
+ <h1>Teacher guide · Lesson 9 Part 1: From totals to lists</h1>
+ <p>IGCSE Computer Science 0265 / 0478 · Python 3.10 · 60 minutes · catch-up on totalling and counting, then the start of lists</p>
+ <p>Student page: <a href="https://claude.ai/artifact/HnWQzY43PwfchxB2MjoFrP">From Totals to Lists</a> — share that link, not this one.</p>
+ <div class="tl" aria-label="Lesson timeline">
+  <div style="flex:10;background:#3d7ea6"><b>0–10</b><span>Trace</span></div>
+  <div style="flex:18;background:#2d6a8f"><b>10–28</b><span>Rebuild Q6</span></div>
+  <div style="flex:8;background:#b56a3c"><b>28–36</b><span>Practice</span></div>
+  <div style="flex:5;background:#c0582f"><b>36–41</b><span>Q6 solo</span></div>
+  <div style="flex:16;background:#a8401f"><b>41–57</b><span>Lists</span></div>
+  <div style="flex:3;background:#1d7a4f"><b>57</b><span>Exit</span></div>
+ </div>
+</div></header>
+
+<nav><div class="scroll">
+ <a href="#why">Why this lesson</a><a href="#plan">Plan</a><a href="#keyA">Part A key</a><a href="#keyB">Part B key</a><a href="#next">Next</a>
+ <label><input type="checkbox" id="proj"> Hide answers (projector)</label>
+</div></nav>
+
+<main>
+<section id="why">
+ <div class="card">
+  <h2>Why this lesson</h2>
+  <p>Marie found Challenges 6–8 slow, especially 6. Challenge 6 asks for a count and a total at the same time, inside an <code>if/else</code>, inside a loop. When students are slow on it, the problem is usually <b>where a line goes</b> (once, every pass, or only sometimes), not the arithmetic. This lesson pulls those layers apart, rebuilds them one at a time, then shows that the same patterns carry straight over to lists. That way the new topic also gives her more practice with the old one.</p>
+  <h3>Tools on the student page</h3>
+  <ul>
+   <li><b>Watch it run</b> (A1, A2, A3, B2) and <b>Step through</b> (every code box and the A4 puzzle) run the code one line at a time. The yellow line is about to run; yellow variables just changed; used inputs are crossed out. Arrow keys step forwards and back.</li>
+   <li>Use it as the first response to a failed test: "Step through and tell me the first moment a variable looks wrong."</li>
+  </ul>
+  <h3>Success looks like</h3>
+  <ul>
+   <li>A1–A4 all green.</li>
+   <li>A8 (Q6 solo) passes all tests, clearly faster than the homework. The timer records it.</li>
+   <li>B3 done with only the loop line changed; B4 at least partly working.</li>
+   <li>Exit ticket 3/3, and confidence at "Getting there" or better.</li>
+  </ul>
+ </div>
+</section>
+
+<section id="plan">
+ <div class="card">
+  <h2>Lesson plan</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Time</th><th>Activity</th><th>Teacher moves</th><th>Watch for</th></tr></thead>
+   <tbody>
+   <tr><td>0–10</td><td>A1 count trace, A2 total trace</td><td>Paper first. Ask her to say each pass aloud: "minutes is 5, it's late, late goes up to 1". <b>Then</b> press "Watch it run" and step through together — she checks her own table against the yellow variables.</td><td>Putting 0 minutes as late; adding 1 in A2 instead of the minutes.</td></tr>
+   <tr><td>10–15</td><td>A3 once or every pass</td><td>Ask "how do you know?" — the answer is always the indent. "Watch it run" shows the counter lines being skipped for adults.</td><td>Mixing up "every pass" with "only when a child".</td></tr>
+   <tr><td>15–20</td><td>A4 put Q6 in order</td><td>She clicks the lines into order, then runs the tests. If it fails, use "Step through" on her order rather than telling her the fix.</td><td>Using the extra piece <code>    children = 0</code> (inside the loop): the count resets every pass, so the tests fail. A perfect moment to step through and watch it reset.</td></tr>
+   <tr><td>20–28</td><td>A5 rebuild Q6 in three steps</td><td>Don't move on until each step is green. Let her copy each step down and add to it.</td><td>Step 2: leaving the step 1 print inside the loop (the tests will say "more lines than expected").</td></tr>
+   <tr><td>28–36</td><td>A6 late buses, A7 library fines</td><td>Before she types, ask "what is the count? what is the total?" If a test fails, "Step through" before any hint.</td><td>A7: adding <code>days</code> instead of <code>days * FINE_PER_DAY</code>.</td></tr>
+   <tr><td>36–41</td><td>A8 Q6 on her own, timed</td><td>Stay quiet. Compare the time with the homework afterwards and praise the difference.</td><td>If stuck for 2+ minutes, point to A3 only.</td></tr>
+   <tr><td>41–47</td><td>Why lists · B1 predict</td><td>Make her feel the problem first: "print the marks above the average" with one variable — she can't.</td><td>Index starting at 1 (the Cambridge pseudocode habit).</td></tr>
+   <tr><td>47–57</td><td>B2 patterns, B3 Q6 with a list, B4 append</td><td>B2: "Watch it run" shows <code>mark</code> taking each item in turn. B3: "What changed from A8?" — only the loop line and the input line.</td><td>B4: trying to print the above-average marks inside the first loop, before the average exists.</td></tr>
+   <tr><td>57–60</td><td>Exit ticket + confidence</td><td>Read the "tricky" box to plan the 15 December class.</td><td></td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section id="keyA">
+ <h2>Part A answers</h2>
+ <div class="grid2">
+  <div class="card"><h3>A1 · Count trace (0, 5, 0, 12)</h3><div class="ans"><div class="scroll"><table><tr><th>Pass</th><th>minutes</th><th>late</th></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>2</td><td>5</td><td>1</td></tr><tr><td>3</td><td>0</td><td>1</td></tr><tr><td>4</td><td>12</td><td>2</td></tr></table></div>Output <code>2</code>. No fifth row.</div></div>
+  <div class="card"><h3>A2 · Total trace</h3><div class="ans"><div class="scroll"><table><tr><th>Pass</th><th>minutes</th><th>total</th></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>2</td><td>5</td><td>5</td></tr><tr><td>3</td><td>0</td><td>5</td></tr><tr><td>4</td><td>12</td><td>17</td></tr></table></div>Output <code>17</code>. A count adds <b>1</b>; a total adds the <b>value</b>.</div></div>
+ </div>
+ <div class="card"><h3>A3 · Once or every pass</h3><div class="ans"><ul class="ms">
+  <li><code>children = 0</code>, <code>fares = 0</code> — once, before the loop</li>
+  <li><code>age = int(input(...))</code>, <code>if age &lt; CHILD_AGE:</code> — every pass</li>
+  <li><code>children = children + 1</code>, <code>fares = fares + CHILD_FARE</code> — only when it is a child</li>
+  <li><code>fares = fares + ADULT_FARE</code> — only when it is an adult</li>
+  <li><code>print(...)</code> — once, after the loop</li>
+ </ul></div></div>
+ <div class="card"><h3>A4 · Put Q6 in order</h3><div class="ans">The order is the Step 3 program below. Swapping <code>children = 0</code> / <code>fares = 0</code>, or the two lines inside the <code>if</code>, is also correct — the tests accept any order that works. The extra piece is <code>    children = 0</code> (indented inside the loop) and should be left out.</div></div>
+ <div class="card"><h3>A5 · Rebuild Q6</h3><div class="ans">
+  <div class="grid2"><div><b>Step 1</b><pre><code># Step 1: read six ages
+PASSENGERS = 6
+for passenger in range(PASSENGERS):
+    age = int(input("Age: "))
+    print("Age:", age)</code></pre></div><div><b>Step 2</b><pre><code># Step 2: count the children
+PASSENGERS = 6
+CHILD_AGE = 12
+children = 0
+for passenger in range(PASSENGERS):
+    age = int(input("Age: "))
+    if age &lt; CHILD_AGE:
+        children = children + 1
+print("Children:", children)</code></pre></div></div>
+  <b>Step 3 (and A8)</b><pre><code># Step 3: add the fares
+PASSENGERS = 6
+CHILD_AGE = 12
+CHILD_FARE = 20
+ADULT_FARE = 35
+children = 0
+fares = 0
+for passenger in range(PASSENGERS):
+    age = int(input("Age: "))
+    if age &lt; CHILD_AGE:
+        children = children + 1
+        fares = fares + CHILD_FARE
+    else:
+        fares = fares + ADULT_FARE
+print("Children:", children)
+print("Fares:", fares, "baht")</code></pre></div></div>
+ <div class="grid2">
+  <div class="card"><h3>A6 · Late buses</h3><div class="ans"><pre><code># Late buses
+BUSES = 5
+late = 0
+minutes_late = 0
+for bus in range(BUSES):
+    minutes = int(input("Minutes late: "))
+    if minutes &gt; 0:
+        late = late + 1
+        minutes_late = minutes_late + minutes
+print("Late buses:", late)
+print("Minutes late:", minutes_late)</code></pre>0, 12, 5, 0, 10 → <code>Late buses: 3</code> · <code>Minutes late: 27</code>. Adding the minutes outside the <code>if</code> also gives 27 (adding 0 changes nothing) — accept it, but ask why.</div></div>
+  <div class="card"><h3>A7 · Library fines</h3><div class="ans"><pre><code># Library fines
+BOOKS = 4
+FINE_PER_DAY = 5
+late_books = 0
+fine = 0
+for book in range(BOOKS):
+    days = int(input("Days late: "))
+    if days &gt; 0:
+        late_books = late_books + 1
+        fine = fine + days * FINE_PER_DAY
+print("Books late:", late_books)
+print("Fine:", fine, "baht")</code></pre>0, 3, 0, 7 → <code>Books late: 2</code> · <code>Fine: 50 baht</code></div></div>
+ </div>
+</section>
+
+<section id="keyB">
+ <h2>Part B answers</h2>
+ <div class="card"><h3>B1 · Predict (<code>marks = [64, 88, 45, 70, 92, 55]</code>)</h3><div class="ans"><ul class="ms">
+  <li><code>marks[1]</code> → <code>88</code></li>
+  <li><code>marks[0] + marks[2]</code> → <code>109</code></li>
+  <li><code>len(marks)</code> → <code>6</code>; last index → <code>5</code></li>
+  <li><code>marks[6]</code> → <code>IndexError: list index out of range</code></li>
+  <li>after <code>marks[2] = 50</code> → <code>[64, 88, 50, 70, 92, 55]</code></li>
+ </ul></div></div>
+ <div class="card"><h3>B2 · Patterns on a list</h3><div class="ans">Total → <code>414</code>. Merits (70 or more) → <code>3</code> (88, 70, 92).</div></div>
+ <div class="grid2">
+  <div class="card"><h3>B3 · Q6 with a list</h3><div class="ans"><pre><code># Q6 with a list
+CHILD_AGE = 12
+CHILD_FARE = 20
+ADULT_FARE = 35
+ages = [8, 30, 45, 11, 12, 60]
+children = 0
+fares = 0
+for age in ages:
+    if age &lt; CHILD_AGE:
+        children = children + 1
+        fares = fares + CHILD_FARE
+    else:
+        fares = fares + ADULT_FARE
+print("Children:", children)
+print("Fares:", fares, "baht")</code></pre>Changes from A8: <code>for age in ages:</code> replaces the <code>range</code> loop, and the <code>input</code> line is gone.</div></div>
+  <div class="card"><h3>B4 · Above the average</h3><div class="ans"><pre><code># Marks above the average
+STUDENTS = 5
+marks = []
+for student in range(STUDENTS):
+    mark = int(input("Mark: "))
+    marks.append(mark)
+total = 0
+for mark in marks:
+    total = total + mark
+average = total / len(marks)
+print("Average:", average)
+for mark in marks:
+    if mark &gt; average:
+        print(mark)</code></pre>72, 58, 91, 64, 57 → <code>Average: 68.4</code>, <code>72</code>, <code>91</code></div></div>
+ </div>
+ <div class="card"><h3>Exit ticket</h3><div class="ans">1 · <code>0</code> &nbsp; 2 · <code>3</code> &nbsp; 3 · <b>b</b> — 3, the number of items (a counter over a list gives its length).</div></div>
+</section>
+
+<section id="next">
+ <div class="card">
+  <h2>Next: 15 December (online) and 16 December (Gateway, 4pm)</h2>
+  <ul>
+   <li><b>If the exit ticket was 3/3 and A8 passed:</b> Lesson 9 Part 2 — highest and lowest in a list, index loops <code>for i in range(len(...))</code>, finding the position of the best value (links back to Practice P7), and Challenge 10 rewritten with a list.</li>
+   <li><b>If A8 still took a long time:</b> open the 15 December class with A6 and A7 again with new numbers, timed. Then start Part 2.</li>
+   <li><b>16 December, on-site:</b> a good chance for a paper-based trace-table exam question on lists. Cambridge uses arrays starting at index 1, so practise reading that too.</li>
+  </ul>
+  <h3>Homework suggestion</h3>
+  <p>Finish B4 if it wasn't done, then Challenges 9 and 10 from the Totalling and Counting lab (no lists needed).</p>
+ </div>
+</section>
+</main>
+<script>
+{
+const box = document.getElementById('proj');
+const apply = () => document.body.classList.toggle('hide', box.checked);
+try { box.checked = localStorage.getItem('l9-teacher-hide') === '1'; } catch (e) {}
+apply();
+box.addEventListener('change', () => { try { localStorage.setItem('l9-teacher-hide', box.checked ? '1' : '0'); } catch (e) {} document.querySelectorAll('.ans.show').forEach(a => a.classList.remove('show')); apply(); });
+document.addEventListener('click', e => { const a = e.target.closest('.hide .ans'); if (a) a.classList.toggle('show'); });
+}
+</script>
+</body>
+</html>

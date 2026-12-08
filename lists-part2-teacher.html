@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Guide · Lists Part 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a teacher's planning binder — calm, complete, quick to scan mid-lesson.
+   IDEA: the answer key that sits beside the student workbook, same colours, darker cover.
+   PICTURE: a lesson timeline bar across the first screen showing the 60 minutes in phases.
+   COLOUR and TYPE: deep sea blue cover, white pages, coral for marks, green for answers; IBM Plex Sans + JetBrains Mono.
+   LAYOUT: one column; plan first, then misconceptions, then the full answer key; a projector toggle hides answers. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#0c1620);--paper:light-dark(#ffffff,#12202c);--ink:light-dark(#14212b,#e6eef4);--mute:light-dark(#566673,#9fb0bd);--line:light-dark(#d9e2e9,#253645);--sea:light-dark(#0b3550,#0b3550);--sea2:light-dark(#e3eff6,#163447);--acc:light-dark(#d0532d,#ff8a63);--ok:light-dark(#1d7a4f,#5fd39b);--okbg:light-dark(#eef8f2,#112b20);--code:light-dark(#f2f5f8,#0a131b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px}h3{font-size:19px;margin-top:1em}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{overflow-wrap:anywhere;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;line-height:1.5}
+pre code{background:none;padding:0}
+.top{background:var(--sea);color:#fff;padding:clamp(28px,4vw,52px) max(5vw,16px) 30px}
+.top .in{max-width:1080px;margin:0 auto}
+.top p{color:#cfe2ee;margin:.3em 0}
+.top a{color:#fff}
+.tl{display:flex;margin-top:22px;border-radius:10px;overflow:hidden;font-size:13px}
+.tl div{padding:10px 8px;color:#fff;border-right:2px solid var(--sea)}
+.tl b{display:block;font-size:14px}
+.tl span{opacity:.85}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);overflow-x:auto;align-items:center}
+nav a{flex:none;text-decoration:none;color:inherit;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--sea2)}
+nav label{margin-left:auto;flex:none;display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;min-height:44px;cursor:pointer;padding-left:12px}
+nav input{width:22px;height:22px;accent-color:var(--acc)}
+main{max-width:1040px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+section{margin-top:40px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);margin:16px 0}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
+.mk{font-weight:700;color:var(--acc);white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--sea2);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ans{background:var(--okbg);border-left:4px solid var(--ok);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0}
+.ans pre{background:var(--paper)}
+.ans>b:first-child{color:var(--ok)}
+.hide .ans{filter:blur(7px);cursor:pointer;user-select:none}
+.hide .ans.show{filter:none;user-select:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+ul.ms{padding-left:20px}ul.ms li{margin:3px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--sea2);margin-left:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.tl span{display:none}}
+@media print{nav{display:none}.hide .ans{filter:none}.top{background:#fff;color:#000}.top p{color:#333}}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="in">
+ <h1>Teacher guide · Lesson 9 Part 2: Highest, lowest and where</h1>
+ <p>IGCSE Computer Science 0265 / 0478 · Python 3.10 · 60 minutes · index loops, highest/lowest, position, parallel lists, changing items</p>
+ <p>Student page: <a href="https://claude.ai/artifact/DREdbNxGtoZJLzftPg1jQ3">Lists Part 2: Positions</a> — share that link, not this one.</p>
+ <div class="tl" aria-label="Lesson timeline">
+  <div style="flex:5;background:#3d7ea6"><b>0–5</b><span>Warm-up</span></div>
+  <div style="flex:12;background:#2d6a8f"><b>5–17</b><span>Learn L1–L4</span></div>
+  <div style="flex:10;background:#b56a3c"><b>17–27</b><span>Traces</span></div>
+  <div style="flex:15;background:#c0582f"><b>27–42</b><span>C3–C4</span></div>
+  <div style="flex:14;background:#a8401f"><b>42–56</b><span>C5–C7</span></div>
+  <div style="flex:4;background:#1d7a4f"><b>56</b><span>Exit</span></div>
+ </div>
+</div></header>
+
+<nav><div class="scroll">
+ <a href="#plan">Plan</a><a href="#sessions">Two sessions</a><a href="#key">Answer key</a><a href="#hw">Homework key</a>
+ <label><input type="checkbox" id="proj"> Hide answers (projector)</label>
+</div></nav>
+
+<main>
+<section id="plan">
+ <div class="grid2">
+  <div class="card">
+   <h2>Objectives</h2>
+   <ul>
+    <li>Choose between <code>for item in list</code> and <code>for i in range(len(list))</code>.</li>
+    <li>Find the highest and lowest, starting from <code>list[0]</code>.</li>
+    <li>Track the <b>position</b> of the highest and use it with a parallel list.</li>
+    <li>Change every item in a list with an index loop.</li>
+    <li>Complete an exam-style trace table for an array.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h2>Success looks like</h2>
+   <ul>
+    <li>C1 and C2 all green, done on paper first.</li>
+    <li>C4 (Challenge 10 with a list) passes — the moment the "above average" part works is the pay-off from Part 1.</li>
+    <li>She can explain why <code>for m in marks: m = m + 5</code> changes nothing.</li>
+    <li>Exit ticket 3/3.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Lesson plan</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Time</th><th>Activity</th><th>Teacher moves</th><th>Watch for</th></tr></thead>
+   <tbody>
+   <tr><td>0–5</td><td>Warm-up W1–W5</td><td>Quick recall of Part 1. If W3 (append) is wrong, show it in the Python shell.</td><td>Index starting at 1.</td></tr>
+   <tr><td>5–9</td><td>L1 two loops</td><td>Run "Watch it run": the first loop's variable holds names, the second holds numbers.</td><td>Thinking <code>i</code> is the item.</td></tr>
+   <tr><td>9–13</td><td>L2 highest/lowest, L3 position</td><td>Connect L2 to Lesson 8 (−1 and 101). In L3, keep asking "is best a mark or a position?"</td><td>Writing <code>best = marks[i]</code> instead of <code>best = i</code>.</td></tr>
+   <tr><td>13–17</td><td>L4 change items</td><td>Predict first. Point out that only an index loop can change the list.</td><td></td></tr>
+   <tr><td>17–27</td><td>C1, C2 traces</td><td>Paper first, then type in and Check, then Watch to confirm. C2 is exam style — keep it timed (about 5 min).</td><td>C2: adding a row for i = 0; changing <code>position</code> when the value is not bigger.</td></tr>
+   <tr><td>27–32</td><td>C3 fix the bug</td><td>Let her run it, see 0, and explain why before fixing.</td><td></td></tr>
+   <tr><td>32–42</td><td>C4 Challenge 10 with a list</td><td>Remind her she wrote most of this in Lesson 8. The new part is the second loop.</td><td>Printing "above average" inside the first loop, before the average exists.</td></tr>
+   <tr><td>42–56</td><td>C5, C6, C7</td><td>C5 is the key exam idea (parallel lists). C6 and C7 can be finished at home or on 16 December.</td><td>C6: printing <code>best</code> instead of <code>best + 1</code>.</td></tr>
+   <tr><td>56–60</td><td>Exit ticket</td><td>Read the "tricky" box.</td><td></td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section id="sessions">
+ <div class="card">
+  <h2>Using the two sessions next week</h2>
+  <div class="grid2">
+   <div>
+    <h3 style="margin-top:0">15 December · online</h3>
+    <ul>
+     <li>Start with a 5-minute check of Part 1: open the Part 1 page and have her redo A8 (Q6 solo) with the timer. Compare with her last time.</li>
+     <li>Then Part 2 up to C5 on the page.</li>
+     <li>Homework: C6, C7, then H1–H3.</li>
+    </ul>
+   </div>
+   <div>
+    <h3 style="margin-top:0">16 December · on-site, Gateway, 4pm</h3>
+    <ul>
+     <li>Paper practice: print C1 and C2 (or write them on the board with new numbers) and do them as timed exam questions.</li>
+     <li>Go through the homework together, using Step through on her laptop for anything that failed.</li>
+     <li>Finish with H2 — the bridge into Lesson 10: searching.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="key">
+ <h2>Answer key</h2>
+ <div class="grid2">
+  <div class="card"><h3>Warm-up (<code>nums = [5, 10, 15, 20]</code>)</h3><div class="ans">W1 <code>15</code> · W2 <code>4</code> · W3 <code>5</code> · W4 <code>50</code> · W5 <code>3</code></div></div>
+  <div class="card"><h3>Learn</h3><div class="ans">L1: last <code>i</code> is <code>2</code>; output <code>Ann</code>, <code>Ben</code>, <code>Cat</code>, <code>0 Ann</code>, <code>1 Ben</code>, <code>2 Cat</code>.<br>L2: <code>Highest: 92</code>, <code>Lowest: 45</code>.<br>L3: <code>Top mark: 92 at index 4</code>.<br>L4: <code>[40, 70, 100]</code>.</div></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>C1 · Trace an index loop</h3><div class="ans"><div class="scroll"><table><tr><th>i</th><th>temps[i]</th><th>total</th></tr><tr><td>0</td><td>31</td><td>31</td></tr><tr><td>1</td><td>34</td><td>65</td></tr><tr><td>2</td><td>29</td><td>94</td></tr><tr><td>3</td><td>33</td><td>127</td></tr></table></div>Output <code>127</code>; the loop runs 4 times.</div></div>
+  <div class="card"><h3>C2 · Best and position</h3><div class="ans"><div class="scroll"><table><tr><th>i</th><th>scores[i]</th><th>best</th><th>position</th></tr><tr><td>1</td><td>7</td><td>12</td><td>0</td></tr><tr><td>2</td><td>15</td><td>15</td><td>2</td></tr><tr><td>3</td><td>7</td><td>15</td><td>2</td></tr><tr><td>4</td><td>20</td><td>20</td><td>4</td></tr></table></div>Output <code>20 4</code>. Mark scheme idea: 1 mark per correct column, 1 for output.</div></div>
+ </div>
+ <div class="card"><h3>C3 · Fix the bug</h3><div class="ans">The buggy version prints <code>Warmest: 0</code> — every temperature is below 0, so none is bigger than the starting value. Fix: start both from <code>temps[0]</code>.<pre><code># Coldest and warmest night
+temps = [-3, -7, -1, -5]
+highest = temps[0]
+lowest = temps[0]
+for t in temps:
+    if t &gt; highest:
+        highest = t
+    if t &lt; lowest:
+        lowest = t
+print("Warmest:", highest)
+print("Coldest:", lowest)</code></pre></div></div>
+ <div class="card"><h3>C4 · Challenge 10 with a list</h3><div class="ans"><pre><code># Class results with a list
+MERIT = 70
+marks = [64, 88, 45, 70, 92, 55]
+total = 0
+merits = 0
+highest = marks[0]
+lowest = marks[0]
+for mark in marks:
+    total = total + mark
+    if mark &gt;= MERIT:
+        merits = merits + 1
+    if mark &gt; highest:
+        highest = mark
+    if mark &lt; lowest:
+        lowest = mark
+average = total / len(marks)
+print("Average:", average)
+print("Highest:", highest)
+print("Lowest:", lowest)
+print("Merits:", merits)
+print("Above average:")
+for mark in marks:
+    if mark &gt; average:
+        print(mark)</code></pre></div></div>
+ <div class="grid2">
+  <div class="card"><h3>C5 · Parallel lists</h3><div class="ans"><pre><code># Best sales day with two lists
+days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+sales = [1200, 950, 1800, 1400, 1800]
+total = 0
+best = 0
+for i in range(len(sales)):
+    total = total + sales[i]
+    if sales[i] &gt; sales[best]:
+        best = i
+print("Total:", total)
+print("Best day:", days[best])
+print("Best sales:", sales[best])</code></pre></div></div>
+  <div class="card"><h3>C6 · Top student</h3><div class="ans"><pre><code># Top student
+marks = []
+mark = int(input("Mark (-1 to stop): "))
+while mark != -1:
+    marks.append(mark)
+    mark = int(input("Mark (-1 to stop): "))
+if len(marks) == 0:
+    print("No marks")
+else:
+    best = 0
+    for i in range(len(marks)):
+        if marks[i] &gt; marks[best]:
+            best = i
+    print("Marks entered:", len(marks))
+    print("Highest:", marks[best])
+    print("Top student:", best + 1)</code></pre>Test with a tie (80, 95, 95, −1): <code>Top student: 2</code> because of <code>&gt;</code>.</div></div>
+ </div>
+ <div class="card"><h3>C7 · Bonus marks</h3><div class="ans">The broken version prints <code>[64, 98, 45, 100, 92]</code> unchanged: <code>m</code> is a copy of each item, so changing <code>m</code> doesn't change the list.<pre><code># Bonus marks
+BONUS = 5
+MAX_MARK = 100
+marks = [64, 98, 45, 100, 92]
+for i in range(len(marks)):
+    marks[i] = marks[i] + BONUS
+    if marks[i] &gt; MAX_MARK:
+        marks[i] = MAX_MARK
+print(marks)</code></pre>Output <code>[69, 100, 50, 100, 97]</code>.</div></div>
+ <div class="card"><h3>Exit ticket</h3><div class="ans">1 · <code>0</code> &nbsp; 2 · <b>b</b> (index loop) &nbsp; 3 · <b>b</b> (works when every value is negative)</div></div>
+</section>
+
+<section id="hw">
+ <h2>Homework key</h2>
+ <div class="grid2">
+  <div class="card"><h3>H1 · Count the votes</h3><div class="ans"><pre><code># Count the votes
+votes = ["A", "B", "A", "C", "A", "B"]
+choice = input("Which candidate? ")
+count = 0
+for vote in votes:
+    if vote == choice:
+        count = count + 1
+print("Votes for " + choice + ":", count)</code></pre>A → 3 · C → 1 · D → 0</div></div>
+  <div class="card"><h3>H2 · Find a number</h3><div class="ans"><pre><code># Find a number
+nums = [12, 45, 37, 8, 37]
+target = int(input("Number to find: "))
+position = -1
+for i in range(len(nums)):
+    if nums[i] == target and position == -1:
+        position = i
+if position == -1:
+    print("Not found")
+else:
+    print("Found at index", position)</code></pre>37 → index 2 (first match) · 8 → index 3 · 99 → Not found. A version with <code>break</code> after the first match is also fine, and leads into linear search in Lesson 10.</div></div>
+ </div>
+ <div class="card"><h3>H3 · Backwards</h3><div class="ans"><pre><code># Backwards
+words = ["one", "two", "three", "four"]
+for i in range(len(words) - 1, -1, -1):
+    print(words[i])</code></pre></div></div>
+ <div class="card">
+  <h2>Next: Lesson 10 · Searching</h2>
+  <p>H2 is already a linear search. Lesson 10 can start from her H2 code: add a "found" flag, stop early with <code>break</code> or a <code>while</code> loop, and compare with a search that counts every match (H1).</p>
+ </div>
+</section>
+</main>
+<script>
+{
+const box = document.getElementById('proj');
+const apply = () => document.body.classList.toggle('hide', box.checked);
+try { box.checked = localStorage.getItem('l9p2-teacher-hide') === '1'; } catch (e) {}
+apply();
+box.addEventListener('change', () => { try { localStorage.setItem('l9p2-teacher-hide', box.checked ? '1' : '0'); } catch (e) {} document.querySelectorAll('.ans.show').forEach(a => a.classList.remove('show')); apply(); });
+document.addEventListener('click', e => { const a = e.target.closest('.hide .ans'); if (a) a.classList.toggle('show'); });
+}
+</script>
+</body>
+</html>

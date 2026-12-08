@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Totals to Lists</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exam-ready classroom workbook — clear, friendly, encouraging.
+   IDEA: a tally counter on a ferry quay — every pass of the loop clicks the total up.
+   PICTURE: a live running-total strip at the top that steps through total = total + number.
+   COLOUR and TYPE: deep sea blue header, white paper, one coral accent, green for correct; IBM Plex Sans + JetBrains Mono.
+   LAYOUT: one readable column of challenge cards, sticky section links, checks and a Python runner inside each card. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#0c1620);--paper:light-dark(#ffffff,#12202c);--ink:light-dark(#14212b,#e6eef4);--mute:light-dark(#566673,#9fb0bd);--line:light-dark(#d9e2e9,#253645);--sea:light-dark(#0f4c6e,#0b3550);--sea2:light-dark(#e3eff6,#163447);--acc:light-dark(#d0532d,#ff8a63);--ok:light-dark(#1d7a4f,#5fd39b);--okbg:light-dark(#e6f5ec,#123526);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fdecea,#3a1715);--code:light-dark(#f2f5f8,#0a131b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:28px}h3{font-size:19px}
+code,pre,textarea.code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14.5px}
+code{overflow-wrap:anywhere;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;line-height:1.5}
+pre code{background:none;padding:0}
+.top{background:var(--sea);color:#fff;padding:clamp(28px,4vw,56px) max(5vw,16px) 28px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;max-width:1180px;margin:0 auto}
+.top p{color:#cfe2ee;margin:.3em 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{background:rgba(255,255,255,.12);border-radius:20px;padding:4px 12px;font-size:14px}
+.tally{background:#0a2f45;border-radius:14px;padding:18px;color:#e9f3f9}
+.tally .row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tally .cell{flex:1 1 44px;text-align:center;border-radius:8px;padding:8px 4px;background:rgba(255,255,255,.08);font-family:"JetBrains Mono",monospace;transition:background .3s}
+.tally .cell.on{background:#e0603a;color:#fff}
+.tally .big{font:700 clamp(40px,6vw,64px)/1 "JetBrains Mono",monospace}
+.tally small{color:#9fc2d6}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);overflow-x:auto;align-items:center}
+nav a{flex:none;text-decoration:none;color:inherit;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--sea2)}
+nav .prog{margin-left:auto;flex:none;font-size:14px;color:var(--mute);padding-left:12px}
+main{max-width:980px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+section{margin-top:44px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);margin:18px 0}
+.head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.num{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:10px;background:var(--sea);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.head .t{flex:1}.head .t p{margin:0;color:var(--mute);font-size:14px}
+.mk{flex:none;font-weight:700;color:var(--acc);white-space:nowrap}
+.lvl{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--sea2);margin-left:6px}
+.part{display:flex;gap:14px;align-items:center;background:var(--sea2);border-radius:12px;padding:16px 18px}
+.part b{font-size:34px;line-height:1}
+.part p{margin:2px 0 0;color:var(--mute)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--sea2);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+textarea,input[type=text],input[type=number]{width:100%;font:16px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px}
+textarea{resize:vertical;min-height:52px}
+textarea.code{min-height:200px;line-height:1.5;background:var(--code);font-size:15px;tab-size:4;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+textarea.big{min-height:340px}
+textarea:focus,input:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input.right,textarea.right{border-color:var(--ok);background:var(--okbg)}
+input.wrong,textarea.wrong{border-color:var(--bad);background:var(--badbg)}
+details{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--paper)}
+summary{cursor:pointer;padding:10px 14px;font-weight:600;min-height:44px;display:flex;align-items:center}
+details>div{padding:0 14px 12px}
+details.check summary{color:var(--ok)}
+.hints{display:flex;flex-wrap:wrap;gap:0 10px}.hints details{flex:1 1 260px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.rules div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+.rules b{display:block;color:var(--acc);font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.map div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-size:14.5px}
+.map div b{display:block;font-size:13px;color:var(--mute)}
+.map .done{border-color:var(--ok)}.map .done b{color:var(--ok)}
+.map .next{border:2px solid var(--acc)}.map .next b{color:var(--acc)}
+.out{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--mute)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0 18px}
+.pair pre{margin:0}.pair .no pre{border-color:var(--bad)}.pair .yes pre{border-color:var(--ok)}
+.pair p{margin:0 0 4px;font-size:14px;font-weight:600}.pair .no p{color:var(--bad)}.pair .yes p{color:var(--ok)}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.words div{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--paper)}
+.words b{display:block}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.go{background:var(--sea);border-color:var(--sea);color:#fff}
+button.warn{border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.6;cursor:wait}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bar input{flex:1 1 220px;width:auto}
+.fb{margin:8px 0;font-size:15px}
+.fb .sum{font-weight:700}
+.fb ul{margin:6px 0;padding-left:20px}
+.res{margin:8px 0;display:grid;gap:8px}
+.res .t{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.res .t.pass{border-color:var(--ok);background:var(--okbg)}
+.res .t.fail{border-color:var(--bad);background:var(--badbg)}
+.res pre{margin:6px 0;background:var(--paper)}
+.res .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.res small{font-weight:600}
+.status{font-size:14px;color:var(--mute)}
+ul.tick{list-style:none;padding:0}ul.tick li{margin:6px 0}ul.tick label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ul.tick input,.mcq input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--sea)}
+.mcq label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.mcq label.right{border-color:var(--ok);background:var(--okbg)}.mcq label.wrong{border-color:var(--bad);background:var(--badbg)}
+.conf{display:flex;flex-wrap:wrap;gap:8px}
+.conf label{border:1.5px solid var(--line);border-radius:22px;padding:8px 14px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.conf input{accent-color:var(--sea)}
+.score td input{max-width:80px}
+.tot{font-weight:700;font-size:18px}
+@media(max-width:700px){.top .wrap{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.tally .cell{transition:none}}
+@media print{nav,button,.bar,.res{display:none}.top{background:#fff;color:#000}.tally{display:none}}
+
+select{font:16px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+select.right{border-color:var(--ok);background:var(--okbg)}select.wrong{border-color:var(--bad);background:var(--badbg)}
+.listbox{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.listbox div{flex:1 1 52px;text-align:center;border:1.5px solid var(--sea);border-radius:8px;padding:8px 4px;font-family:"JetBrains Mono",monospace;background:var(--paper)}
+.listbox small{display:block;color:var(--mute);font-size:13px}
+.timer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.timer b{font:700 32px "JetBrains Mono",monospace;min-width:5ch}
+.tally .cell small{display:block;font-size:12px;opacity:.75}
+.stepper{border:2px solid var(--sea);border-radius:12px;margin:10px 0;background:var(--paper);outline:none}
+.stepper:focus-visible{outline:3px solid var(--acc)}
+.sbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border-bottom:1px solid var(--line);background:var(--sea2);border-radius:10px 10px 0 0}
+.sbar input{flex:1 1 140px;accent-color:var(--sea)}.sbar .sn{font-weight:700;min-width:9ch}.sbar button{padding:8px 12px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;padding:12px}
+.src{max-height:380px;overflow:auto;background:var(--code);border-radius:8px;padding:6px 0}
+.ln{display:flex;gap:10px;padding:1px 10px;white-space:pre;border-left:4px solid transparent}
+.ln code{background:none;padding:0;font-size:14px}.ln .no{color:var(--mute);min-width:2ch;text-align:right;font:13px "JetBrains Mono",monospace;padding-top:1px}
+.ln.now{background:#ffe8a8;border-left-color:var(--acc)}.ln.now code,.ln.now .no{color:#14212b}
+.sh{font-weight:700;font-size:14px;margin:6px 0 4px}
+.vars{margin:0;font-family:"JetBrains Mono",monospace;font-size:14px}.vars td{padding:4px 8px}.vars tr.ch td{background:#ffe8a8;color:#14212b;font-weight:700}
+.inq{display:flex;flex-wrap:wrap;gap:6px}.inq span{border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-family:"JetBrains Mono",monospace;font-size:14px}.inq span.used{opacity:.45;text-decoration:line-through}
+.sout{min-height:2.5em;margin:0}.snote{margin-top:8px;font-size:15px}
+.puzzle .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.puzzle .pool,.puzzle .built{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-height:120px;border:1.5px dashed var(--line);border-radius:10px;padding:10px}
+.puzzle .pc{overflow-x:auto;text-align:left;padding:8px 10px;min-height:40px;font-weight:400;white-space:pre}.puzzle .pc code{background:none;padding:0;font-size:14px}
+.puzzle .pc.in{border-color:var(--sea);background:var(--sea2)}.puzzle .ind{color:var(--acc);letter-spacing:-1px}
+.puzzle .fixed{margin:0 0 4px;opacity:.75}
+@media(max-width:700px){.sgrid{grid-template-columns:1fr}.puzzle .pc code,.ln code{font-size:12.5px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <div>
+   <h1>Lesson 9 · Part 1: From totals to lists</h1>
+   <p>Cambridge IGCSE Computer Science 0265 / 0478 · 2029 syllabus · Python 3.10</p>
+   <p>First make totals and counts feel easy. Then meet lists — and see that the same patterns still work.</p>
+   <div class="meta"><span>60 min</span><span>Part A · Catch-up</span><span>Part B · Lists</span><span>Exit ticket</span></div>
+   <p style="margin-top:14px">Write it first, then press <b>Check</b> or <b>Run tests</b>. Your answers save in this browser.</p>
+  </div>
+  <div class="tally" aria-label="A loop totalling a list">
+   <small>marks = [64, 88, 45, 70, 92, 55] · for mark in marks:</small>
+   <div class="row" id="cells"></div>
+   <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+    <div><small>total</small><div class="big" id="tv">0</div></div>
+    <div style="text-align:right"><small>count</small><div class="big" id="cv">0</div></div>
+   </div>
+   <small id="tl">Start: total = 0, count = 0</small>
+  </div>
+ </div>
+</header>
+
+<nav><div class="scroll">
+ <a href="#start">Start</a><a href="#partA">A · Catch-up</a><a href="#rebuild">Rebuild Q6</a><a href="#practice">Practice</a><a href="#partB">B · Lists</a><a href="#exit">Exit ticket</a>
+ <span class="prog" id="prog">0 answers written</span>
+</div></nav>
+
+<main>
+<section id="start">
+ <div class="card">
+  <h2>Today you will…</h2>
+  <ul>
+   <li>trace a count and a total separately, so each one is clear on its own;</li>
+   <li>rebuild Challenge 6 in three small steps, then do it again on your own — faster;</li>
+   <li>see why single variables run out of power, and store many values in a <b>list</b>;</li>
+   <li>use the same total and count patterns on a list.</li>
+  </ul>
+  <div class="rules">
+   <div><b>Check</b>Marks traces and short answers straight away, with a tip if you are wrong.</div>
+   <div><b>Run tests</b>Runs your code with test inputs and compares the output.</div>
+   <div><b>Step through</b>Runs your code one line at a time. The yellow line is about to run; yellow variables just changed.</div>
+  </div>
+  <h3>One rule for the whole lesson</h3>
+  <div class="rules">
+   <div><b>Before the loop</b>Starting values: <code>total = 0</code>, <code>count = 0</code>. Runs <strong>once</strong>.</div>
+   <div><b>Inside the loop</b>Runs <strong>every pass</strong> — or only when its <code>if</code> is True.</div>
+   <div><b>After the loop</b>Print the results. Runs <strong>once</strong>.</div>
+  </div>
+  <div class="scroll"><table>
+   <tr><th>Time</th><th>Activity</th></tr>
+   <tr><td>0–10 min</td><td>A1–A2 · Trace a count, then a total — then watch them run</td></tr>
+   <tr><td>10–20 min</td><td>A3 · Once or every pass? · A4 · Put Q6 in order</td></tr>
+   <tr><td>20–28 min</td><td>A5 · Rebuild Q6 in three steps</td></tr>
+   <tr><td>28–36 min</td><td>A6–A7 · Two new practice programs</td></tr>
+   <tr><td>36–41 min</td><td>A8 · Q6 on your own, with a timer</td></tr>
+   <tr><td>41–57 min</td><td>Part B · Lists: make, index, loop, total, count, append</td></tr>
+   <tr><td>57–60 min</td><td>Exit ticket</td></tr>
+  </table></div>
+ </div>
+</section>
+
+<section id="partA">
+ <div class="part"><b>A</b><div><h2 style="margin:0">Part A · Catch-up: totalling and counting</h2><p>Do it on paper first, then type it in</p></div></div>
+
+ <div class="card">
+  <div class="head"><div class="num">A1</div><div class="t"><h3>Count only</h3><p>Inputs: 0, 5, 0, 12 · do not run the code</p></div></div>
+<pre><code># How many buses were late?
+late = 0
+for bus in range(4):
+    minutes = int(input("Minutes late: "))
+    if minutes &gt; 0:
+        late = late + 1
+print(late)</code></pre>
+  <p>One row per pass. Show <code>late</code> after the pass. Leave a row blank if it is not needed.</p>
+  <div class="scroll"><table><tr><th>Pass</th><th>minutes</th><th>late</th></tr>
+   <tr><td>1</td><td><input type="text" data-k="a1m1" data-q="Pass 1 minutes"></td><td><input type="text" data-k="a1l1" data-q="Pass 1 late"></td></tr>
+   <tr><td>2</td><td><input type="text" data-k="a1m2" data-q="Pass 2 minutes"></td><td><input type="text" data-k="a1l2" data-q="Pass 2 late"></td></tr>
+   <tr><td>3</td><td><input type="text" data-k="a1m3" data-q="Pass 3 minutes"></td><td><input type="text" data-k="a1l3" data-q="Pass 3 late"></td></tr>
+   <tr><td>4</td><td><input type="text" data-k="a1m4" data-q="Pass 4 minutes"></td><td><input type="text" data-k="a1l4" data-q="Pass 4 late"></td></tr>
+   <tr><td>5?</td><td><input type="text" data-k="a1m5" data-q="Pass 5 minutes" placeholder="(only if needed)"></td><td><input type="text" data-k="a1l5" data-q="Pass 5 late"></td></tr>
+  </table></div>
+  <p>Output: <input type="text" data-k="a1o" data-q="Output" style="max-width:200px"></p>
+  <div class="bar"><button class="go chk" type="button">Check my trace</button></div><div class="fb" aria-live="polite"></div>
+  <div class="bar"><button class="watch" type="button" data-inputs="0,5,0,12">▶ Watch it run, line by line</button><span class="status" aria-live="polite"></span></div><div class="whost"></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">A2</div><div class="t"><h3>Total only</h3><p>Same inputs: 0, 5, 0, 12 · one line is different</p></div></div>
+<pre><code># How many minutes late altogether?
+total = 0
+for bus in range(4):
+    minutes = int(input("Minutes late: "))
+    total = total + minutes
+print(total)</code></pre>
+  <div class="scroll"><table><tr><th>Pass</th><th>minutes</th><th>total</th></tr>
+   <tr><td>1</td><td><input type="text" data-k="a2m1" data-q="Pass 1 minutes"></td><td><input type="text" data-k="a2t1" data-q="Pass 1 total"></td></tr>
+   <tr><td>2</td><td><input type="text" data-k="a2m2" data-q="Pass 2 minutes"></td><td><input type="text" data-k="a2t2" data-q="Pass 2 total"></td></tr>
+   <tr><td>3</td><td><input type="text" data-k="a2m3" data-q="Pass 3 minutes"></td><td><input type="text" data-k="a2t3" data-q="Pass 3 total"></td></tr>
+   <tr><td>4</td><td><input type="text" data-k="a2m4" data-q="Pass 4 minutes"></td><td><input type="text" data-k="a2t4" data-q="Pass 4 total"></td></tr>
+   <tr><td>5?</td><td><input type="text" data-k="a2m5" data-q="Pass 5 minutes" placeholder="(only if needed)"></td><td><input type="text" data-k="a2t5" data-q="Pass 5 total"></td></tr>
+  </table></div>
+  <p>Output: <input type="text" data-k="a2o" data-q="Output" style="max-width:200px"></p>
+  <p>A count adds ___ each time. A total adds the ___. Fill in the first gap: <input type="text" data-k="a2q" data-q="A count adds" style="max-width:160px"></p>
+  <div class="bar"><button class="go chk" type="button">Check my trace</button></div><div class="fb" aria-live="polite"></div>
+  <div class="bar"><button class="watch" type="button" data-inputs="0,5,0,12">▶ Watch it run, line by line</button><span class="status" aria-live="polite"></span></div><div class="whost"></div>
+  <details><summary>Compare A1 and A2</summary><div>Same loop, same inputs. A1 asks <b>how many</b> (adds 1, only when late). A2 asks <b>how much</b> (adds the minutes, every pass). Challenge 6 does both at once — that is why it felt hard.</div></details>
+ </div>
+</section>
+
+<section id="rebuild">
+ <div class="card">
+  <div class="head"><div class="num">A3</div><div class="t"><h3>Once, or every pass?</h3><p>This is the finished Challenge 6. For each line, choose when it runs. The indent is the clue.</p></div></div>
+<pre><code>PASSENGERS = 6
+CHILD_AGE = 12
+CHILD_FARE = 20
+ADULT_FARE = 35
+children = 0
+fares = 0
+for passenger in range(PASSENGERS):
+    age = int(input("Age: "))
+    if age &lt; CHILD_AGE:
+        children = children + 1
+        fares = fares + CHILD_FARE
+    else:
+        fares = fares + ADULT_FARE
+print("Children:", children)
+print("Fares:", fares, "baht")</code></pre>
+  <div class="scroll"><table class="stack"><thead><tr><th>Line</th><th>When does it run?</th></tr></thead><tbody>
+   <tr><td><code>children = 0</code></td><td><select data-k="w1" data-q="children = 0"></select></td></tr>
+   <tr><td><code>fares = 0</code></td><td><select data-k="w2" data-q="fares = 0"></select></td></tr>
+   <tr><td><code>age = int(input("Age: "))</code></td><td><select data-k="w3" data-q="age = int(input())"></select></td></tr>
+   <tr><td><code>if age &lt; CHILD_AGE:</code></td><td><select data-k="w4" data-q="if age < CHILD_AGE"></select></td></tr>
+   <tr><td><code>children = children + 1</code></td><td><select data-k="w5" data-q="children = children + 1"></select></td></tr>
+   <tr><td><code>fares = fares + CHILD_FARE</code></td><td><select data-k="w6" data-q="fares + CHILD_FARE"></select></td></tr>
+   <tr><td><code>fares = fares + ADULT_FARE</code></td><td><select data-k="w7" data-q="fares + ADULT_FARE"></select></td></tr>
+   <tr><td><code>print("Children:", children)</code></td><td><select data-k="w8" data-q="print"></select></td></tr>
+  </tbody></table></div>
+  <div class="bar"><button class="go chk" type="button">Check</button></div><div class="fb" aria-live="polite"></div>
+  <div class="bar"><button class="watch" type="button" data-inputs="8,30,45,11,12,60">▶ Watch it run, line by line</button><span class="status" aria-live="polite"></span></div><div class="whost"></div>
+ </div>
+
+ <div class="card puzzle" data-k="puz" data-tests="s3" data-header="PASSENGERS = 6\nCHILD_AGE = 12\nCHILD_FARE = 20\nADULT_FARE = 35" data-pieces="[&quot;    else:&quot;, &quot;for passenger in range(PASSENGERS):&quot;, &quot;print(\&quot;Children:\&quot;, children)&quot;, &quot;        children = children + 1&quot;, &quot;    children = 0&quot;, &quot;children = 0&quot;, &quot;        fares = fares + ADULT_FARE&quot;, &quot;    age = int(input(\&quot;Age: \&quot;))&quot;, &quot;print(\&quot;Fares:\&quot;, fares, \&quot;baht\&quot;)&quot;, &quot;        fares = fares + CHILD_FARE&quot;, &quot;    if age &lt; CHILD_AGE:&quot;, &quot;fares = 0&quot;]">
+  <div class="head"><div class="num">A4</div><div class="t"><h3>Put Challenge 6 in order</h3><p>Click the pieces in the order they should run. The dots show the indent. <b>One piece does not belong</b> — leave it out.</p></div></div>
+  <div class="cols2"><div><div class="sh">Pieces</div><div class="pool"></div></div><div><div class="sh">Your program</div><div class="built"></div></div></div>
+  <div class="bar"><button class="go pcheck" type="button">Check by running the tests</button><button class="pstep" type="button">Step through</button><button class="preset" type="button">Start again</button></div>
+  <div class="status" aria-live="polite"></div><div class="res"></div><div class="shost"></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">A5</div><div class="t"><h3>Rebuild Challenge 6 in three steps</h3><p>Get each step green before you move on. Copy your code down to the next step and add to it.</p></div></div>
+  <p>Ages: 8, 30, 45, 11, 12, 60. Under <code>CHILD_AGE = 12</code> is a child (pays 20); everyone else pays 35.</p>
+  <h3>Step 1 · Just the loop</h3>
+  <p>Read 6 ages and print each one: <code>Age: 8</code>, <code>Age: 30</code> … Nothing else yet.</p>
+  <textarea class="code" data-k="s1" data-start="# Step 1: read six ages&#10;PASSENGERS = 6&#10;"></textarea>
+  <div class="runner" data-for="s1"></div>
+  <h3>Step 2 · Add the count</h3>
+  <p>Remove the print inside the loop. Count the children and print <code>Children: 2</code> once, after the loop.</p>
+  <textarea class="code" data-k="s2" data-start="# Step 2: count the children&#10;"></textarea>
+  <div class="runner" data-for="s2"></div>
+  <h3>Step 3 · Add the total</h3>
+  <p>Add a fares total. Children add <code>CHILD_FARE</code>; use <code>else</code> so everyone else adds <code>ADULT_FARE</code>. Print <code>Children: 2</code> and <code>Fares: 180 baht</code>.</p>
+  <textarea class="code" data-k="s3" data-start="# Step 3: add the fares&#10;"></textarea>
+  <div class="runner" data-for="s3"></div>
+  <div class="hints"><details><summary>Hint for step 2</summary><div>Two new lines: <code>children = 0</code> before the loop, and <code>if age &lt; CHILD_AGE:</code> with <code>children = children + 1</code> inside it.</div></details><details><summary>Hint for step 3</summary><div>Three new lines, plus <code>else:</code>. <code>fares = 0</code> goes next to <code>children = 0</code>.</div></details></div>
+ </div>
+</section>
+
+<section id="practice">
+ <div class="card">
+  <div class="head"><div class="num">A6</div><div class="t"><h3>Late buses <span class="lvl">same pattern, new story</span></h3></div></div>
+  <p>Store <code>BUSES = 5</code>. Ask how many minutes late each bus was (0 means on time). Count the late buses and total their minutes late. Print <code>Late buses: 3</code> and <code>Minutes late: 27</code>.</p>
+  <textarea class="code" data-k="a4" data-start="# Late buses&#10;BUSES = 5&#10;"></textarea>
+  <div class="runner" data-for="a4"></div>
+  <details><summary>Hint</summary><div>It is A1 and A2 joined together — but both updates go inside the <code>if minutes &gt; 0:</code>.</div></details>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">A7</div><div class="t"><h3>Library fines <span class="lvl">a little harder</span></h3></div></div>
+  <p>Store <code>BOOKS = 4</code> and <code>FINE_PER_DAY = 5</code>. Ask how many days late each book is. Count the late books, and total the fine (days × 5 baht). Print <code>Books late: 2</code> and <code>Fine: 50 baht</code>.</p>
+  <textarea class="code" data-k="a5" data-start="# Library fines&#10;BOOKS = 4&#10;FINE_PER_DAY = 5&#10;"></textarea>
+  <div class="runner" data-for="a5"></div>
+  <details><summary>Hint</summary><div>The total does not add <code>days</code> — it adds <code>days * FINE_PER_DAY</code>.</div></details>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">A8</div><div class="t"><h3>Challenge 6 on your own</h3><p>No hints, no copying from A4 or A5. Use <b>Step through</b> if a test fails. Start the timer, write it, run the tests.</p></div></div>
+  <div class="timer"><b id="clock">0:00</b><button class="go" type="button" id="tgo">Start timer</button><button type="button" id="treset">Reset</button><span class="status" id="tbest"></span></div>
+  <textarea class="code" data-k="a6" data-start="# Q6 on my own&#10;"></textarea>
+  <div class="runner" data-for="a6"></div>
+ </div>
+</section>
+
+<section id="partB">
+ <div class="part"><b>B</b><div><h2 style="margin:0">Part B · Lists</h2><p>40–57 minutes · Lesson 9 begins</p></div></div>
+
+ <div class="card">
+  <h3>Why do we need lists?</h3>
+  <p>In Challenge 10 you found the total, the average, the highest and the lowest. But try this: <b>print every mark that is above the average.</b></p>
+  <p>You can't do it with one <code>mark</code> variable. The average is only known after the loop — and by then, each mark has been replaced by the next one. You would need <code>mark1</code>, <code>mark2</code>, … <code>mark30</code>. A <b>list</b> keeps them all in one variable.</p>
+<pre><code>marks = [64, 88, 45, 70, 92, 55]</code></pre>
+  <div class="listbox" aria-label="The marks list with indexes">
+   <div>64<small>[0]</small></div><div>88<small>[1]</small></div><div>45<small>[2]</small></div><div>70<small>[3]</small></div><div>92<small>[4]</small></div><div>55<small>[5]</small></div>
+  </div>
+  <div class="rules">
+   <div><b>Square brackets</b>Items go inside <code>[ ]</code>, separated by commas.</div>
+   <div><b>Index from 0</b>The first item is <code>marks[0]</code>. The last is <code>marks[5]</code>.</div>
+   <div><b>len()</b><code>len(marks)</code> is the number of items: 6.</div>
+   <div><b>Change one item</b><code>marks[2] = 50</code> replaces the item at index 2.</div>
+  </div>
+  <p class="out">In Cambridge exam questions a list is called an <b>array</b>. Cambridge pseudocode arrays usually start at index 1; Python lists always start at 0.</p>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">B1</div><div class="t"><h3>Predict</h3><p>Use <code>marks = [64, 88, 45, 70, 92, 55]</code> · do not run it</p></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Your answer</th></tr></thead><tbody>
+   <tr><td><code>print(marks[1])</code></td><td><input type="text" data-k="b1a" data-q="marks[1]"></td></tr>
+   <tr><td><code>print(marks[0] + marks[2])</code></td><td><input type="text" data-k="b1b" data-q="marks[0] + marks[2]"></td></tr>
+   <tr><td><code>print(len(marks))</code></td><td><input type="text" data-k="b1c" data-q="len(marks)"></td></tr>
+   <tr><td>What is the index of the last item?</td><td><input type="text" data-k="b1d" data-q="Last index"></td></tr>
+   <tr><td><code>print(marks[6])</code></td><td><input type="text" data-k="b1e" data-q="marks[6]"></td></tr>
+   <tr><td><code>marks[2] = 50</code> then <code>print(marks)</code></td><td><input type="text" data-k="b2" data-q="After marks[2] = 50"></td></tr>
+  </tbody></table></div>
+  <div class="bar"><button class="go chk" type="button">Check</button></div><div class="fb" aria-live="polite"></div>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">B2</div><div class="t"><h3>Your patterns still work</h3><p>A <code>for</code> loop can visit every item in a list. Then total and count work exactly as before.</p></div></div>
+  <div class="grid2">
+   <div>
+<pre><code># Total a list
+marks = [64, 88, 45, 70, 92, 55]
+total = 0
+for mark in marks:
+    total = total + mark
+print(total)</code></pre>
+    <p>Output: <input type="text" data-k="b3" data-q="Total" style="max-width:160px"></p>
+   </div>
+   <div>
+<pre><code># Count in a list
+MERIT = 70
+merits = 0
+for mark in marks:
+    if mark &gt;= MERIT:
+        merits = merits + 1
+print(merits)</code></pre>
+    <p>Output: <input type="text" data-k="b4" data-q="Merits" style="max-width:160px"></p>
+   </div>
+  </div>
+  <div class="bar"><button class="go chk" type="button">Check</button></div><div class="fb" aria-live="polite"></div>
+  <div class="bar"><button class="watch" type="button" data-inputs="">▶ Watch it run, line by line</button><span class="status" aria-live="polite"></span></div><div class="whost"></div>
+  <p><code>for mark in marks:</code> gives you each <b>item</b>. You can also loop through the <b>indexes</b> — you will need this for searching and sorting:</p>
+<pre><code>for i in range(len(marks)):
+    total = total + marks[i]</code></pre>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">B3</div><div class="t"><h3>Challenge 6 — with a list</h3><p>No <code>input()</code> this time: the ages are already in a list.</p></div></div>
+  <p>Use <code>ages = [8, 30, 45, 11, 12, 60]</code>. Loop through the list and print <code>Children: 2</code> and <code>Fares: 180 baht</code>. Compare it with your A8 code — what changed?</p>
+  <textarea class="code" data-k="b5" data-start="# Q6 with a list&#10;CHILD_AGE = 12&#10;CHILD_FARE = 20&#10;ADULT_FARE = 35&#10;ages = [8, 30, 45, 11, 12, 60]&#10;"></textarea>
+  <div class="runner" data-for="b5"></div>
+  <details><summary>Hint</summary><div>Only the loop line changes: <code>for age in ages:</code> — and the <code>input</code> line disappears.</div></details>
+ </div>
+
+ <div class="card">
+  <div class="head"><div class="num">B4</div><div class="t"><h3>Build a list with append — then do the "impossible" task</h3></div></div>
+  <p>Start with an empty list and add each input to the end with <code>.append()</code>:</p>
+<pre><code>marks = []
+for student in range(STUDENTS):
+    mark = int(input("Mark: "))
+    marks.append(mark)</code></pre>
+  <p>Now finish the program: total the list, work out the average with <code>len(marks)</code>, print <code>Average: 68.4</code>, then loop through the list <b>again</b> and print each mark that is above the average.</p>
+  <textarea class="code big" data-k="b6" data-start="# Marks above the average&#10;STUDENTS = 5&#10;marks = []&#10;"></textarea>
+  <div class="runner" data-for="b6"></div>
+  <div class="hints"><details><summary>Hint 1</summary><div>Three loops in a row: one to <b>fill</b> the list, one to <b>total</b> it, one to <b>print</b> the marks above the average.</div></details><details><summary>Hint 2</summary><div>The last loop: <code>for mark in marks:</code> then <code>if mark &gt; average:</code> then <code>print(mark)</code>.</div></details></div>
+ </div>
+</section>
+
+<section id="exit">
+ <div class="part"><b>✓</b><div><h2 style="margin:0">Exit ticket</h2><p>57–60 minutes</p></div></div>
+ <div class="card">
+  <p><b>1.</b> <code>nums = [3, 6, 9]</code>. What is the index of <code>3</code>? <input type="text" data-k="e1" data-q="Exit 1" style="max-width:120px"></p>
+  <p><b>2.</b> What does <code>len(nums)</code> give? <input type="text" data-k="e2" data-q="Exit 2" style="max-width:120px"></p>
+  <p><b>3.</b> What does this program print?</p>
+<pre><code>count = 0
+for x in nums:
+    count = count + 1
+print(count)</code></pre>
+  <div class="mcq" data-k="e3" data-q="Exit 3">
+   <label><input type="radio" name="e3" value="a"> 18 — the sum of the items</label>
+   <label><input type="radio" name="e3" value="b"> 3 — the number of items</label>
+   <label><input type="radio" name="e3" value="c"> 9 — the largest item</label>
+  </div>
+  <div class="bar"><button class="go chk" type="button">Check my exit ticket</button></div><div class="fb" aria-live="polite"></div>
+  <h3>How do totals and counts feel now?</h3>
+  <div class="conf" role="radiogroup" aria-label="Confidence">
+   <label><input type="radio" name="ca" value="1" data-k="confa"> Still confusing</label>
+   <label><input type="radio" name="ca" value="2" data-k="confa"> Getting there</label>
+   <label><input type="radio" name="ca" value="3" data-k="confa"> Confident</label>
+  </div>
+  <p>One thing I still find tricky:</p>
+  <textarea data-k="tricky"></textarea>
+  <p style="margin-top:18px"><button class="warn" id="clr" type="button">Clear my answers</button> <span id="clrm" class="out"></span></p>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const ANS = JSON.parse(decodeURIComponent(escape(atob("eyJhMW0xIjogeyJlcSI6IFsiMCJdLCAidGlwIjogIiJ9LCAiYTFsMSI6IHsiZXEiOiBbIjAiXSwgInRpcCI6ICIwIG1pbnV0ZXMgaXMgbm90IGxhdGUsIHNvIGxhdGUgc3RheXMgMC4ifSwgImExbTIiOiB7ImVxIjogWyI1Il0sICJ0aXAiOiAiIn0sICJhMWwyIjogeyJlcSI6IFsiMSJdLCAidGlwIjogIiJ9LCAiYTFtMyI6IHsiZXEiOiBbIjAiXSwgInRpcCI6ICIifSwgImExbDMiOiB7ImVxIjogWyIxIl0sICJ0aXAiOiAiTm90IGxhdGUgXHUyMDE0IHRoZSBjb3VudCBkb2VzIG5vdCBjaGFuZ2UuIn0sICJhMW00IjogeyJlcSI6IFsiMTIiXSwgInRpcCI6ICIifSwgImExbDQiOiB7ImVxIjogWyIyIl0sICJ0aXAiOiAiIn0sICJhMW01IjogeyJlbXB0eSI6IHRydWUsICJ0aXAiOiAiVGhlIGxvb3Agb25seSBydW5zIDQgdGltZXMgXHUyMDE0IGxlYXZlIHRoaXMgcm93IGJsYW5rLiJ9LCAiYTFsNSI6IHsiZW1wdHkiOiB0cnVlLCAidGlwIjogIlRoZSBsb29wIG9ubHkgcnVucyA0IHRpbWVzIFx1MjAxNCBsZWF2ZSB0aGlzIHJvdyBibGFuay4ifSwgImExbyI6IHsiZXEiOiBbIjIiXSwgInRpcCI6ICIifSwgImEybTEiOiB7ImVxIjogWyIwIl0sICJ0aXAiOiAiIn0sICJhMnQxIjogeyJlcSI6IFsiMCJdLCAidGlwIjogIiJ9LCAiYTJtMiI6IHsiZXEiOiBbIjUiXSwgInRpcCI6ICIifSwgImEydDIiOiB7ImVxIjogWyI1Il0sICJ0aXAiOiAiIn0sICJhMm0zIjogeyJlcSI6IFsiMCJdLCAidGlwIjogIiJ9LCAiYTJ0MyI6IHsiZXEiOiBbIjUiXSwgInRpcCI6ICJBZGRpbmcgMCBsZWF2ZXMgdGhlIHRvdGFsIHRoZSBzYW1lLiJ9LCAiYTJtNCI6IHsiZXEiOiBbIjEyIl0sICJ0aXAiOiAiIn0sICJhMnQ0IjogeyJlcSI6IFsiMTciXSwgInRpcCI6ICI1ICsgMTIifSwgImEybTUiOiB7ImVtcHR5IjogdHJ1ZSwgInRpcCI6ICJUaGUgbG9vcCBvbmx5IHJ1bnMgNCB0aW1lcyBcdTIwMTQgbGVhdmUgdGhpcyByb3cgYmxhbmsuIn0sICJhMnQ1IjogeyJlbXB0eSI6IHRydWUsICJ0aXAiOiAiVGhlIGxvb3Agb25seSBydW5zIDQgdGltZXMgXHUyMDE0IGxlYXZlIHRoaXMgcm93IGJsYW5rLiJ9LCAiYTJvIjogeyJlcSI6IFsiMTciXSwgInRpcCI6ICIifSwgImEycSI6IHsiaGFzIjogWyIxIl0sICJ0aXAiOiAiQSBjb3VudCBhZGRzIDE7IGEgdG90YWwgYWRkcyB0aGUgdmFsdWUuIn0sICJ3MSI6IHsiZXEiOiBbImJlZm9yZSJdLCAidGlwIjogIlN0YXJ0aW5nIHZhbHVlcyBhcmUgc2V0IG9uY2UsIGJlZm9yZSB0aGUgbG9vcC4ifSwgIncyIjogeyJlcSI6IFsiYmVmb3JlIl0sICJ0aXAiOiAiU3RhcnRpbmcgdmFsdWVzIGFyZSBzZXQgb25jZSwgYmVmb3JlIHRoZSBsb29wLiJ9LCAidzMiOiB7ImVxIjogWyJldmVyeSJdLCAidGlwIjogIkEgbmV3IGFnZSBpcyByZWFkIG9uIGV2ZXJ5IHBhc3MuIn0sICJ3NCI6IHsiZXEiOiBbImV2ZXJ5Il0sICJ0aXAiOiAiVGhlIHF1ZXN0aW9uIGlzIGFza2VkIGFib3V0IGV2ZXJ5IHBhc3Nlbmdlci4ifSwgInc1IjogeyJlcSI6IFsiY2hpbGQiXSwgInRpcCI6ICJJdCBpcyBpbnNpZGUgdGhlIGlmLCBzbyBvbmx5IGNoaWxkcmVuIGFyZSBjb3VudGVkLiJ9LCAidzYiOiB7ImVxIjogWyJjaGlsZCJdLCAidGlwIjogIkl0IGlzIGluc2lkZSB0aGUgaWYuIn0sICJ3NyI6IHsiZXEiOiBbImFkdWx0Il0sICJ0aXAiOiAiSXQgaXMgaW5zaWRlIHRoZSBlbHNlLiJ9LCAidzgiOiB7ImVxIjogWyJhZnRlciJdLCAidGlwIjogIkl0IGlzIGF0IHRoZSBsZWZ0IGVkZ2UsIGFmdGVyIHRoZSBsb29wLiJ9LCAiYjFhIjogeyJlcSI6IFsiODgiXSwgInRpcCI6ICJJbmRleGVzIHN0YXJ0IGF0IDAsIHNvIG1hcmtzWzFdIGlzIHRoZSBzZWNvbmQgaXRlbS4ifSwgImIxYiI6IHsiZXEiOiBbIjEwOSJdLCAidGlwIjogIm1hcmtzWzBdIGlzIDY0IGFuZCBtYXJrc1syXSBpcyA0NS4ifSwgImIxYyI6IHsiZXEiOiBbIjYiXSwgInRpcCI6ICJsZW4gY291bnRzIHRoZSBpdGVtcy4ifSwgImIxZCI6IHsiZXEiOiBbIjUiXSwgInRpcCI6ICJTaXggaXRlbXM6IGluZGV4ZXMgMCB0byA1LiJ9LCAiYjFlIjogeyJoYXMiOiBbImluZGV4ZXJyb3IiXSwgInRpcCI6ICJUaGVyZSBpcyBubyBpbmRleCA2IFx1MjAxNCB3aGF0IGVycm9yIGRvZXMgUHl0aG9uIGdpdmU/In0sICJiMiI6IHsiZXEiOiBbIls2NDg4NTA3MDkyNTVdIl0sICJ0aXAiOiAiT25seSB0aGUgaXRlbSBhdCBpbmRleCAyICh0aGUgdGhpcmQgb25lKSBjaGFuZ2VzLiJ9LCAiYjMiOiB7ImVxIjogWyI0MTQiXSwgInRpcCI6ICJBZGQgYWxsIHNpeCBtYXJrcy4ifSwgImI0IjogeyJlcSI6IFsiMyJdLCAidGlwIjogIldoaWNoIG1hcmtzIGFyZSA3MCBvciBtb3JlPyA4OCwgNzAsIDkyLiJ9LCAiZTEiOiB7ImVxIjogWyIwIl0sICJ0aXAiOiAiIn0sICJlMiI6IHsiZXEiOiBbIjMiXSwgInRpcCI6ICIifSwgImUzIjogeyJlcSI6IFsiYiJdLCAidGlwIjogIiJ9fQ=="))));
+const TESTS = {"s1": [{"in": ["8", "30", "45", "11", "12", "60"], "out": ["Age: 8", "Age: 30", "Age: 45", "Age: 11", "Age: 12", "Age: 60"]}], "s2": [{"in": ["8", "30", "45", "11", "12", "60"], "out": ["Children: 2"]}, {"in": ["12", "12", "40", "3", "7", "11"], "out": ["Children: 3"]}], "s3": [{"in": ["8", "30", "45", "11", "12", "60"], "out": ["Children: 2", "Fares: 180 baht"]}, {"in": ["5", "5", "5", "5", "5", "5"], "out": ["Children: 6", "Fares: 120 baht"]}, {"in": ["12", "12", "40", "3", "7", "11"], "out": ["Children: 3", "Fares: 165 baht"]}], "a4": [{"in": ["0", "12", "5", "0", "10"], "out": ["Late buses: 3", "Minutes late: 27"]}, {"in": ["0", "0", "0", "0", "0"], "out": ["Late buses: 0", "Minutes late: 0"]}, {"in": ["1", "1", "1", "1", "1"], "out": ["Late buses: 5", "Minutes late: 5"]}], "a5": [{"in": ["0", "3", "0", "7"], "out": ["Books late: 2", "Fine: 50 baht"]}, {"in": ["1", "1", "1", "1"], "out": ["Books late: 4", "Fine: 20 baht"]}, {"in": ["0", "0", "0", "0"], "out": ["Books late: 0", "Fine: 0 baht"]}], "a6": [{"in": ["8", "30", "45", "11", "12", "60"], "out": ["Children: 2", "Fares: 180 baht"]}, {"in": ["5", "5", "5", "5", "5", "5"], "out": ["Children: 6", "Fares: 120 baht"]}, {"in": ["12", "12", "40", "3", "7", "11"], "out": ["Children: 3", "Fares: 165 baht"]}], "b5": [{"in": [], "out": ["Children: 2", "Fares: 180 baht"]}], "b6": [{"in": ["72", "58", "91", "64", "57"], "out": ["Average: 68.4", "72", "91"]}, {"in": ["50", "50", "50", "50", "50"], "out": ["Average: 50.0"]}, {"in": ["10", "20", "30", "40", "50"], "out": ["Average: 30.0", "40", "50"]}]};
+const HARNESS = "import sys, io, traceback, json\n\ndef run_one(code, inputs):\n    buf = io.StringIO()\n    queue = list(inputs)\n    def fake_input(prompt=\"\"):\n        if not queue:\n            raise EOFError(\"NO_MORE_INPUT\")\n        return queue.pop(0)\n    env = {\"__name__\": \"__main__\", \"input\": fake_input}\n    old = sys.stdout\n    sys.stdout = buf\n    err = \"\"\n    try:\n        exec(compile(code, \"your_code\", \"exec\"), env)\n    except EOFError as e:\n        err = \"NO_MORE_INPUT\" if str(e) == \"NO_MORE_INPUT\" else \"EOFError\"\n    except BaseException as e:\n        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == \"your_code\"]\n        where = (\" (line \" + str(frames[-1].lineno) + \")\") if frames else \"\"\n        if isinstance(e, SyntaxError):\n            where = \" (line \" + str(e.lineno) + \")\"\n            msg = type(e).__name__ + \": \" + str(e.msg)\n        else:\n            msg = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        err = msg + where\n    finally:\n        sys.stdout = old\n    return {\"out\": buf.getvalue(), \"err\": err, \"left\": len(queue)}\n\ndef run_all(code, tests_json):\n    tests = json.loads(tests_json)\n    return json.dumps([run_one(code, t) for t in tests])\n\ndef _snap(env):\n    out = {}\n    for k, v in env.items():\n        if k.startswith(\"__\") or k == \"input\":\n            continue\n        if isinstance(v, (bool, int, float, str)):\n            out[k] = repr(v)\n        elif isinstance(v, list) and len(v) <= 30 and all(isinstance(x, (bool, int, float, str)) for x in v):\n            out[k] = repr(v)\n    return out\n\nclass _TooLong(Exception):\n    pass\n\ndef trace_one(code, inputs, max_steps=600):\n    buf = io.StringIO()\n    queue = list(inputs)\n    steps = []\n    def fake_input(prompt=\"\"):\n        if not queue:\n            raise EOFError(\"NO_MORE_INPUT\")\n        return queue.pop(0)\n    env = {\"__name__\": \"__main__\", \"input\": fake_input}\n    def tracer(frame, event, arg):\n        if frame.f_code.co_filename != \"your_code\":\n            return None\n        if event == \"line\":\n            steps.append({\"line\": frame.f_lineno, \"vars\": _snap(frame.f_globals), \"out\": buf.getvalue(), \"used\": len(inputs) - len(queue)})\n            if len(steps) > max_steps:\n                raise _TooLong()\n        return tracer\n    old = sys.stdout\n    sys.stdout = buf\n    err = \"\"\n    try:\n        code_obj = compile(code, \"your_code\", \"exec\")\n        sys.settrace(tracer)\n        exec(code_obj, env)\n    except _TooLong:\n        err = \"TOO_LONG\"\n    except EOFError as e:\n        err = \"NO_MORE_INPUT\" if str(e) == \"NO_MORE_INPUT\" else \"EOFError\"\n    except BaseException as e:\n        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == \"your_code\"]\n        line = e.lineno if isinstance(e, SyntaxError) else (frames[-1].lineno if frames else 0)\n        msg = (type(e).__name__ + \": \" + str(e.msg)) if isinstance(e, SyntaxError) else \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        err = msg + (\" (line \" + str(line) + \")\" if line else \"\")\n    finally:\n        sys.settrace(None)\n        sys.stdout = old\n    steps.append({\"line\": 0, \"vars\": _snap(env), \"out\": buf.getvalue(), \"used\": len(inputs) - len(queue)})\n    return json.dumps({\"steps\": steps, \"err\": err})\n";
+const KEY = 'l9-lists-';
+const store = {get(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}},del(k){try{localStorage.removeItem(KEY+k)}catch(e){}}};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().replace(/[\s,:"'·]/g, '');
+const scores = () => {};
+
+const OPTS = [['','Choose…'],['before','Once, before the loop'],['every','Every pass'],['child','Only when it is a child'],['adult','Only when it is an adult'],['after','Once, after the loop']];
+document.querySelectorAll('select[data-k]').forEach(s => s.innerHTML = OPTS.map(([v,t]) => `<option value="${v}">${t}</option>`).join(''));
+for (const r of document.querySelectorAll('.runner')) {
+  const k = r.dataset.for, n = (TESTS[k] || []).length;
+  r.innerHTML = `<div class="bar"><button class="go run" type="button">Run ${n} test${n===1?'':'s'}</button><input type="text" class="own" placeholder="Or type your own inputs, e.g. 8, 30, 45" aria-label="Your own inputs"><button class="mine" type="button">Run with my inputs</button><button class="step" type="button">Step through</button></div><div class="status" aria-live="polite"></div><div class="res"></div><div class="shost"></div>`;
+}
+
+const fields = [...document.querySelectorAll('input[data-k],textarea[data-k],select[data-k]')];
+const mcqs = [...document.querySelectorAll('.mcq[data-k]')];
+const written = f => f.value.trim() && f.value !== (f.dataset.start || '');
+const answers = fields.filter(f => f.tagName === 'TEXTAREA' || f.tagName === 'SELECT' || (f.type === 'text' && !f.classList.contains('own')));
+function prog(){ const n = answers.filter(written).length + mcqs.filter(m => m.querySelector('input:checked')).length, all = answers.length + mcqs.length; document.getElementById('prog').textContent = n + ' of ' + all + ' answers written · ' + Math.round(n/all*100) + '%'; }
+for (const f of fields) {
+  const v = store.get(f.dataset.k);
+  if (f.type === 'radio') { if (v === f.value) f.checked = true; }
+  else if (v !== null) f.value = v;
+  else if (f.dataset.start) f.value = f.dataset.start;
+  const save = () => { store.set(f.dataset.k, f.value); f.classList.remove('right','wrong'); prog(); };
+  f.addEventListener('input', save); f.addEventListener('change', save);
+}
+for (const m of mcqs) {
+  const v = store.get(m.dataset.k);
+  for (const r of m.querySelectorAll('input')) { if (r.value === v) r.checked = true; r.addEventListener('change', () => { store.set(m.dataset.k, r.value); m.querySelectorAll('label').forEach(l => l.classList.remove('right','wrong')); prog(); }); }
+}
+prog();
+
+/* ---------- code editor keys ---------- */
+for (const t of document.querySelectorAll('textarea.code')) {
+  t.setAttribute('spellcheck','false'); t.setAttribute('autocapitalize','off'); t.setAttribute('autocomplete','off');
+  t.addEventListener('keydown', e => {
+    const s = t.selectionStart, v = t.value;
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); t.setRangeText('    ', s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+    else if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); const ls = v.lastIndexOf('\n', s-1) + 1; const sp = v.slice(ls).match(/^ {1,4}/); if (sp) { t.setRangeText('', ls, ls + sp[0].length, 'start'); t.selectionStart = t.selectionEnd = Math.max(ls, s - sp[0].length); t.dispatchEvent(new Event('input')); } }
+    else if (e.key === 'Enter' && !e.isComposing) { const ls = v.lastIndexOf('\n', s-1) + 1; const line = v.slice(ls, s); let ind = line.match(/^ */)[0]; if (/:\s*$/.test(line)) ind += '    '; e.preventDefault(); t.setRangeText('\n' + ind, s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+  });
+}
+
+/* ---------- instant checking ---------- */
+function judge(spec, val){
+  const n = norm(val);
+  if (spec.empty) return n === '' ? 'right' : 'wrong';
+  if (n === '') return 'blank';
+  if (spec.eq) return spec.eq.includes(n) ? 'right' : 'wrong';
+  if (spec.has) return spec.has.every(p => n.includes(p)) ? 'right' : 'wrong';
+  return 'blank';
+}
+for (const b of document.querySelectorAll('button.chk')) {
+  b.addEventListener('click', () => {
+    const scope = b.closest('.card'), fb = b.parentElement.nextElementSibling;
+    const all = [...scope.querySelectorAll('input[data-k],textarea[data-k],select[data-k],.mcq[data-k]')].filter(el => ANS[el.dataset.k] && (b.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING));
+    const done = new Set(); let right = 0, total = 0; const tips = [];
+    for (const el of all) {
+      const k = el.dataset.k; if (done.has(k)) continue; done.add(k);
+      const spec = ANS[k]; total++;
+      if (el.classList.contains('mcq')) {
+        const c = el.querySelector('input:checked'); el.querySelectorAll('label').forEach(l => l.classList.remove('right','wrong'));
+        if (!c) { tips.push(`<li><b>${esc(el.dataset.q)}</b>: choose an answer.</li>`); continue; }
+        const ok = c.value === spec.eq[0]; c.parentElement.classList.add(ok ? 'right' : 'wrong'); if (ok) right++; else tips.push(`<li><b>${esc(el.dataset.q)}</b>: not quite — think again.</li>`); continue;
+      }
+      const r = judge(spec, el.value); el.classList.remove('right','wrong');
+      if (r === 'right') { right++; if (el.value.trim()) el.classList.add('right'); }
+      else if (r === 'wrong') { el.classList.add('wrong'); tips.push(`<li><b>${esc(el.dataset.q || k)}</b>: ${esc(spec.tip || 'not quite — check it again.')}</li>`); }
+      else tips.push(`<li><b>${esc(el.dataset.q || k)}</b>: not answered yet.</li>`);
+    }
+    const msg = right === total ? 'All correct — well done!' : right + ' of ' + total + ' correct. Fix the red ones and check again.';
+    fb.innerHTML = `<div class="sum" style="color:var(${right===total?'--ok':'--acc'})">${msg}</div>` + (tips.length ? `<ul>${tips.join('')}</ul>` : '');
+  });
+}
+
+/* ---------- Python (Pyodide in a worker) ---------- */
+const PYO = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const WORKER = `const HARNESS=${JSON.stringify(HARNESS)};
+importScripts("${PYO}pyodide.js");
+let runAll=null,traceOne=null;
+const ready=loadPyodide({indexURL:"${PYO}"}).then(py=>{py.runPython(HARNESS);runAll=py.globals.get("run_all");traceOne=py.globals.get("trace_one");postMessage({type:"ready"});}).catch(e=>postMessage({type:"fail",msg:String(e)}));
+onmessage=async e=>{await ready;if(!runAll)return;const d=e.data;try{const r=d.mode==="trace"?JSON.parse(traceOne(d.code,d.tests)):JSON.parse(runAll(d.code,JSON.stringify(d.tests)));postMessage({type:"result",res:r})}catch(err){postMessage({type:"result",res:null,msg:String(err)})}};`;
+let worker = null, ready = false, job = null, loadTimer = null;
+const loadingMsg = 'Loading Python… the first run takes 10–20 seconds.';
+function killWorker(){ if (worker) worker.terminate(); worker = null; ready = false; clearTimeout(loadTimer); }
+function makeWorker(){
+  try { worker = new Worker(URL.createObjectURL(new Blob([WORKER], {type:'text/javascript'}))); } catch (e) { worker = null; return false; }
+  ready = false;
+  loadTimer = setTimeout(() => { if (!ready && job) { const j = job; job = null; killWorker(); j.done({fail:'Python took too long to load.'}); } }, 90000);
+  worker.onmessage = e => {
+    const m = e.data;
+    if (m.type === 'ready') { ready = true; clearTimeout(loadTimer); if (job) job.start(); }
+    else if (m.type === 'fail') { const j = job; job = null; killWorker(); if (j) j.done({fail:m.msg}); }
+    else if (m.type === 'result' && job) { const j = job; job = null; clearTimeout(j.timer); j.done({res:m.res, msg:m.msg}); }
+  };
+  worker.onerror = () => { const j = job; job = null; killWorker(); if (j) j.done({fail:'Python could not start in this browser.'}); };
+  return true;
+}
+function runPython(code, tests, mode){
+  return new Promise(done => {
+    if (job) return done({fail:'Another program is still running — wait a moment and try again.'});
+    if (!worker && !makeWorker()) return done({fail:'Python could not start in this browser.'});
+    job = { done, timer:null, start(){ this.timer = setTimeout(() => { if (job === this) { job = null; killWorker(); done({timeout:true}); } }, 6000); worker.postMessage({code, tests, mode}); } };
+    if (ready) job.start();
+  });
+}
+const lines = s => s.replace(/\s+$/, '').split('\n').map(l => l.trim().replace(/\s+/g, ' ')).filter((l, i, a) => !(l === '' && i === a.length - 1));
+function explain(err){
+  if (err === 'NO_MORE_INPUT') return 'Your program asked for more input than this test gives. Does your loop run too many times?';
+  const tips = [['IndentationError','Check indents: four spaces for each level, and nothing indented that should not be.'],['SyntaxError','Check colons at the end of for / if / else lines, brackets, quotes and = vs ==.'],['NameError','A variable is used before it has a value, or its name is spelt differently. Did you set it to 0 before the loop?'],['IndexError','You used an index that is not in the list. Indexes go from 0 to len(list) - 1.'],['ZeroDivisionError','You divided by 0. Check what you divide by.'],['ValueError','int() was given something that is not a whole number.'],['TypeError','You mixed text and numbers. Use int() on input, or str() when joining text.'],['AttributeError','Check the spelling: it is marks.append(value).']];
+  const t = tips.find(([n]) => err.startsWith(n));
+  return t ? t[1] : '';
+}
+function renderTests(out, tests, got){
+  let pass = 0;
+  out.innerHTML = got.res.map((res, i) => {
+    const t = tests[i], g = lines(res.out), inp = t.in.length ? t.in.join(', ') : 'none';
+    const ok = !res.err && g.length === t.out.length && g.every((l, j) => l === t.out[j]);
+    const close = !ok && !res.err && g.length === t.out.length && g.every((l, j) => norm(l) === norm(t.out[j]));
+    if (ok) pass++;
+    let note = '';
+    if (res.err) note = `<b>${esc(res.err === 'NO_MORE_INPUT' ? 'Ran out of inputs' : res.err)}</b><br>${esc(explain(res.err))}`;
+    else if (close) note = 'Almost! The numbers are right — check spaces, capital letters and punctuation.';
+    else if (!ok && res.left) note = 'Your program stopped before using all the inputs. Does the loop run enough times?';
+    else if (!ok && g.length > t.out.length) note = 'You printed more lines than expected. Is a print inside the loop?';
+    return `<div class="t ${ok?'pass':'fail'}"><b>${ok?'✓':'✗'} Test ${i+1}</b> · inputs: ${esc(inp)}${ok?'':`<div class="cols"><div><small>Expected</small><pre>${esc(t.out.join('\n'))}</pre></div><div><small>Your output</small><pre>${esc(res.out.replace(/\s+$/,'') || '(nothing printed)')}</pre></div></div>`}${note ? `<div>${note}</div>` : ''}${ok ? '' : '<div class="out">Tip: press <b>Step through</b> to watch your code run line by line.</div>'}</div>`;
+  }).join('');
+  return pass;
+}
+const problem = got => got.fail ? `<div class="t fail"><b>Python could not load here.</b> Copy your code into IDLE or Thonny and type the test inputs yourself.<br><small>${esc(got.fail)}</small></div>`
+  : got.timeout ? `<div class="t fail"><b>Stopped after 6 seconds — a loop never ended.</b> Check that something inside the loop changes the condition.</div>`
+  : !got.res ? `<div class="t fail">${esc(got.msg || 'Something went wrong.')}</div>` : '';
+
+/* ---------- stepper: watch code run line by line ---------- */
+async function openStepper(host, code, inputs, statusEl){
+  host.innerHTML = '';
+  if (statusEl) statusEl.textContent = ready ? 'Tracing…' : loadingMsg;
+  const got = await runPython(code, inputs, 'trace');
+  if (statusEl) statusEl.textContent = '';
+  const p = problem(got); if (p) { host.innerHTML = `<div class="res">${p}</div>`; return; }
+  const {steps, err} = got.res, src = code.split('\n');
+  let i = 0;
+  host.innerHTML = `<div class="stepper" tabindex="0" aria-label="Step through the program. Use the left and right arrow keys.">
+   <div class="sbar"><button type="button" data-s="first" aria-label="First step">⏮</button><button type="button" data-s="prev">◀ Back</button><button type="button" class="go" data-s="next">Next ▶</button><button type="button" data-s="last" aria-label="Last step">⏭</button><input type="range" min="0" max="${steps.length-1}" value="0" aria-label="Step"><span class="sn"></span><button type="button" data-s="close" aria-label="Close">✕</button></div>
+   <div class="sgrid"><div class="src"></div><div><div class="sh">Variables</div><table class="vars"></table><div class="sh">Inputs</div><div class="inq"></div><div class="sh">Output</div><pre class="sout"></pre><div class="snote"></div></div></div></div>`;
+  const st = host.querySelector('.stepper'), rng = st.querySelector('input'), sn = st.querySelector('.sn');
+  st.querySelector('.src').innerHTML = src.map((l, n) => `<div class="ln" data-n="${n+1}"><span class="no">${n+1}</span><code>${esc(l) || ' '}</code></div>`).join('');
+  function draw(){
+    const s = steps[i], prev = steps[i-1];
+    sn.textContent = s.line ? `Step ${i+1} of ${steps.length}` : 'Finished';
+    rng.value = i;
+    st.querySelectorAll('.ln').forEach(el => el.classList.toggle('now', +el.dataset.n === s.line));
+    const now = st.querySelector('.ln.now'); if (now) now.scrollIntoView({block:'nearest'});
+    const names = Object.keys(s.vars);
+    st.querySelector('.vars').innerHTML = names.length ? names.map(n => { const ch = prev && prev.vars[n] !== s.vars[n]; return `<tr class="${ch?'ch':''}"><td>${esc(n)}</td><td>${esc(s.vars[n])}</td></tr>`; }).join('') : '<tr><td class="out">No variables yet</td></tr>';
+    st.querySelector('.inq').innerHTML = inputs.length ? inputs.map((v, j) => `<span class="${j < s.used ? 'used' : ''}">${esc(v)}</span>`).join('') : '<span class="out">none</span>';
+    st.querySelector('.sout').textContent = s.out || ' ';
+    let note = s.line ? `<b>Line ${s.line}</b> is about to run.` : 'The program has finished.';
+    if (prev && prev.line) { const changed = names.filter(n => prev.vars[n] !== s.vars[n]); if (changed.length) note += ' Line ' + prev.line + ' changed: ' + changed.map(n => `<code>${esc(n)}</code> → ${esc(s.vars[n])}`).join(', ') + '.'; }
+    if (!s.line && err) note += `<br><b>${esc(err === 'TOO_LONG' ? 'Stopped after 600 steps — is there a loop that never ends?' : err === 'NO_MORE_INPUT' ? 'Ran out of inputs.' : err)}</b> ${esc(err === 'TOO_LONG' ? '' : explain(err))}`;
+    st.querySelector('.snote').innerHTML = note;
+  }
+  st.addEventListener('click', e => { const a = e.target.closest('[data-s]'); if (!a) return; const s = a.dataset.s;
+    if (s === 'close') { host.innerHTML = ''; return; }
+    i = s === 'first' ? 0 : s === 'last' ? steps.length - 1 : s === 'next' ? Math.min(i+1, steps.length-1) : Math.max(i-1, 0); draw(); });
+  rng.addEventListener('input', () => { i = +rng.value; draw(); });
+  st.addEventListener('keydown', e => { if (e.target === rng) return; if (e.key === 'ArrowRight') { i = Math.min(i+1, steps.length-1); draw(); e.preventDefault(); } if (e.key === 'ArrowLeft') { i = Math.max(i-1, 0); draw(); e.preventDefault(); } });
+  draw(); st.focus({preventScroll:true});
+}
+
+/* ---------- runner buttons ---------- */
+async function doRun(btn, kind){
+  const r = btn.closest('.runner'), k = r.dataset.for, ta = document.querySelector(`textarea[data-k="${k}"]`), st = r.querySelector('.status'), out = r.querySelector('.res'), sh = r.querySelector('.shost');
+  const own = r.querySelector('.own').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (kind === 'step') { out.innerHTML = ''; r.querySelectorAll('button').forEach(b => b.disabled = true); await openStepper(sh, ta.value, own.length ? own : TESTS[k][0].in, st); r.querySelectorAll('button').forEach(b => b.disabled = false); return; }
+  const tests = kind === 'mine' ? [{in: own, out:null}] : TESTS[k];
+  r.querySelectorAll('button').forEach(b => b.disabled = true); sh.innerHTML = ''; st.textContent = ready ? 'Running…' : loadingMsg; out.innerHTML = '';
+  const got = await runPython(ta.value, tests.map(t => t.in));
+  r.querySelectorAll('button').forEach(b => b.disabled = false); st.textContent = '';
+  const p = problem(got); if (p) { out.innerHTML = p; return; }
+  if (kind === 'mine') { const res = got.res[0]; out.innerHTML = `<div class="t"><small>Inputs: ${esc(own.join(', ') || 'none')}</small><pre>${esc(res.out || '(nothing printed)')}</pre>${res.err ? `<b>${esc(res.err === 'NO_MORE_INPUT' ? 'Ran out of inputs' : res.err)}</b><br>${esc(explain(res.err))}` : ''}</div>`; return; }
+  const pass = renderTests(out, tests, got);
+  st.textContent = pass === tests.length ? (pass === 1 ? 'The test passes — great work!' : `All ${pass} tests pass — great work!`) : `${pass} of ${tests.length} tests pass.`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.runner button'); if (b && !b.closest('.stepper')) { doRun(b, b.classList.contains('mine') ? 'mine' : b.classList.contains('step') ? 'step' : 'run'); return; }
+  const w = e.target.closest('button.watch');
+  if (w) { const card = w.closest('.card'); const code = card.querySelector('pre code').textContent; const host = w.parentElement.nextElementSibling; w.disabled = true; openStepper(host, code, (w.dataset.inputs || '').split(',').map(s => s.trim()).filter(Boolean), w.parentElement.querySelector('.status')).then(() => w.disabled = false); }
+});
+
+/* ---------- order puzzle ---------- */
+for (const pz of document.querySelectorAll('.puzzle')) {
+  const pieces = JSON.parse(pz.dataset.pieces), header = pz.dataset.header.replace(/\\n/g, '\n'), k = pz.dataset.k, tk = pz.dataset.tests;
+  let placed = []; try { placed = JSON.parse(store.get(k) || '[]').filter(n => n < pieces.length); } catch (e) {}
+  const pool = pz.querySelector('.pool'), prog = pz.querySelector('.built'), out = pz.querySelector('.res'), st = pz.querySelector('.status');
+  const show = l => `<code>${esc(l).replace(/^( +)/, m => '<span class="ind">' + '·'.repeat(m.length) + '</span>')}</code>`;
+  function draw(){
+    pool.innerHTML = pieces.map((l, n) => placed.includes(n) ? '' : `<button type="button" class="pc" data-n="${n}">${show(l)}</button>`).join('') || '<span class="out">All pieces used.</span>';
+    prog.innerHTML = `<pre class="fixed"><code>${esc(header)}</code></pre>` + (placed.length ? placed.map((n, j) => `<button type="button" class="pc in" data-j="${j}" title="Click to take it back">${show(pieces[n])}</button>`).join('') : '<p class="out">Click the pieces in the order they should run.</p>');
+    store.set(k, JSON.stringify(placed));
+  }
+  pz.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.n !== undefined) { placed.push(+b.dataset.n); out.innerHTML = ''; draw(); }
+    else if (b.dataset.j !== undefined) { placed.splice(+b.dataset.j, 1); out.innerHTML = ''; draw(); }
+    else if (b.classList.contains('preset')) { placed = []; out.innerHTML = ''; draw(); }
+    else if (b.classList.contains('pcheck')) {
+      const code = header + '\n' + placed.map(n => pieces[n]).join('\n');
+      const unused = pieces.length - placed.length;
+      b.disabled = true; st.textContent = ready ? 'Running…' : loadingMsg;
+      const got = await runPython(code, TESTS[tk].map(t => t.in)); b.disabled = false; st.textContent = '';
+      const p = problem(got); if (p) { out.innerHTML = p; return; }
+      const pass = renderTests(out, TESTS[tk], got);
+      st.textContent = pass === TESTS[tk].length ? `All tests pass!${unused ? ' And you spotted the piece that does not belong.' : ''}` : `${pass} of ${TESTS[tk].length} tests pass. Look again at which lines run once and which run every pass.`;
+    }
+    else if (b.classList.contains('pstep')) { const code = header + '\n' + placed.map(n => pieces[n]).join('\n'); b.disabled = true; await openStepper(pz.querySelector('.shost'), code, TESTS[tk][0].in, st); b.disabled = false; }
+  });
+  draw();
+}
+
+
+/* ---------- timer ---------- */
+const clock = document.getElementById('clock'), tgo = document.getElementById('tgo'), tbest = document.getElementById('tbest');
+let t0 = null, iv = null, saved = +(store.get('timer') || 0);
+const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+const show = s => clock.textContent = fmt(s);
+show(saved); if (saved) tbest.textContent = 'Last time: ' + fmt(saved);
+tgo.addEventListener('click', () => {
+  if (iv) { clearInterval(iv); iv = null; saved = (Date.now() - t0) / 1000; store.set('timer', String(saved)); tgo.textContent = 'Start timer'; tbest.textContent = 'Your time: ' + fmt(saved); return; }
+  t0 = Date.now(); tgo.textContent = 'Stop timer'; iv = setInterval(() => show((Date.now() - t0) / 1000), 500);
+});
+document.getElementById('treset').addEventListener('click', () => { clearInterval(iv); iv = null; saved = 0; store.del('timer'); show(0); tgo.textContent = 'Start timer'; tbest.textContent = ''; });
+
+/* ---------- clear ---------- */
+let armed = false; const clr = document.getElementById('clr'), clrm = document.getElementById('clrm');
+clr.addEventListener('click', () => {
+  if (!armed) { armed = true; clr.textContent = 'Click again to clear everything'; clrm.textContent = 'This cannot be undone.'; setTimeout(() => { armed = false; clr.textContent = 'Clear my answers'; clrm.textContent = ''; }, 5000); return; }
+  for (const f of fields) { store.del(f.dataset.k); if (f.type === 'radio') f.checked = false; else f.value = f.dataset.start || ''; f.classList.remove('right','wrong'); }
+  for (const m of mcqs) { store.del(m.dataset.k); m.querySelectorAll('input').forEach(r => r.checked = false); m.querySelectorAll('label').forEach(l => l.classList.remove('right','wrong')); }
+  store.del('timer'); store.del('puz'); show(0);
+  location.reload();
+  document.querySelectorAll('.fb,.res').forEach(d => d.innerHTML = '');
+  armed = false; clr.textContent = 'Clear my answers'; clrm.textContent = 'Cleared.'; prog();
+});
+
+/* ---------- header animation: total a list ---------- */
+const M = [64, 88, 45, 70, 92, 55];
+const cells = document.getElementById('cells'), tv = document.getElementById('tv'), cv = document.getElementById('cv'), tl = document.getElementById('tl');
+cells.innerHTML = M.map((n,i) => `<div class="cell">${n}<small>[${i}]</small></div>`).join('');
+const cs = [...cells.children]; let step = 0, tot = 0;
+function tick(){ if (step === M.length) { step = 0; tot = 0; cs.forEach(c => c.classList.remove('on')); tv.textContent = '0'; cv.textContent = '0'; tl.textContent = 'Start: total = 0, count = 0'; return; } const n = M[step], before = tot; tot += n; cs[step].classList.add('on'); tv.textContent = tot; cv.textContent = step + 1; tl.textContent = 'mark = marks[' + step + '] = ' + n + ' · total = ' + before + ' + ' + n + ' = ' + tot; step++; }
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i = 0; i < M.length; i++) tick(); } else setInterval(tick, 1400);
+}
+</script>
+</body>
+</html>
